@@ -1,6 +1,7 @@
 import { english } from './english';
 import { matematicas } from './matematicas';
 import { naturalScience } from './natural-science';
+import { socialScience } from './social-science';
 import type { Store } from '../storage/store';
 import { isCustom, type Subject } from './types';
 
@@ -8,7 +9,7 @@ import { isCustom, type Subject } from './types';
  * Asignaturas de la app, en el orden en que salen en el inicio.
  * Para añadir una asignatura o una unidad, mira el README.
  */
-export const SUBJECTS: Subject[] = [naturalScience, matematicas, english];
+export const SUBJECTS: Subject[] = [naturalScience, socialScience, matematicas, english];
 
 export function findSubject(id: string): Subject | undefined {
   return SUBJECTS.find((s) => s.id === id);

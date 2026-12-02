@@ -1,6 +1,10 @@
+import { lazy, Suspense } from 'react';
 import type { ListItem, StudyBlock } from '../core/types';
 import { Figure } from './Figure';
 import { Rich } from './Rich';
+
+// El mapa de España pesa: se carga aparte, solo en Social Science.
+const MapExplorer = lazy(() => import('./MapExplorer').then((m) => ({ default: m.MapExplorer })));
 
 /** Columnas de una tabla que son cortas (p. ej., "Cold", "Yes"): se ven como etiquetas. */
 function shortColumns(head: string[], rows: string[][]): Set<number> {
@@ -141,6 +145,19 @@ function Block({ block, gaps }: { block: StudyBlock; gaps: boolean }) {
           )}
         </figure>
       );
+    case 'map':
+      return (
+        <figure className="study-figure study-map">
+          <Suspense fallback={<div className="map-loading" />}>
+            <MapExplorer scene={block.scene} explore={block.explore} mute={gaps} />
+          </Suspense>
+          {block.caption && (
+            <figcaption>
+              <Rich text={block.caption} />
+            </figcaption>
+          )}
+        </figure>
+      );
     case 'note':
       return (
         <p className="parent-note" lang="es">
@@ -196,7 +213,8 @@ function Block({ block, gaps }: { block: StudyBlock; gaps: boolean }) {
 
 /**
  * La ficha de estudio de un tema. `active` marca el bloque que se está leyendo
- * en voz alta; con `gaps`, el mapa conceptual esconde sus palabras clave.
+ * en voz alta; con `gaps`, el mapa conceptual esconde sus palabras clave y
+ * el mapa de España se queda mudo (sin nombres).
  */
 export function StudySheet({
   blocks,

@@ -89,6 +89,7 @@ export function blockSpeech(block: StudyBlock, lang = 'en-GB'): string[] {
     case 'tree':
       return listText(block.root, lang);
     case 'figure':
+    case 'map':
       return block.caption ? [p(block.caption)] : [];
     case 'note':
       return [];
