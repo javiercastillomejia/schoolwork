@@ -32,6 +32,8 @@ function spoil(task: Task, r: Response): Response {
       return { type: 'pairs', partner: r.partner.map(() => -1) };
     case 'color':
       return { type: 'color', values: r.values.map((fig) => fig.map(() => true)) };
+    case 'map':
+      return { type: 'map', value: null };
   }
 }
 

@@ -1,5 +1,5 @@
 import type { Rng } from '../lib/random';
-import type { Figure, Task } from './task';
+import type { Figure, MapPlaceKind, MapScene, Task } from './task';
 
 /**
  * Forma del contenido de una unidad. Cualquier unidad de cualquier asignatura
@@ -44,7 +44,13 @@ export type StudyBlock =
   /** Pasos en orden (p. ej., respiración en caja). */
   | { type: 'steps'; title?: RichText; items: RichText[] }
   /** Un dibujo (barra, círculo, grupo o recta numérica) con su pie. */
-  | { type: 'figure'; figure: Figure; caption?: RichText };
+  | { type: 'figure'; figure: Figure; caption?: RichText }
+  /**
+   * Mapa de España para explorar: se toca una provincia (o una comunidad) y la
+   * canguro salta hasta ella y dice su nombre. Con los huecos, es un mapa mudo.
+   * `explore` puede ser también una lista de sitios (mares, países, islas…).
+   */
+  | { type: 'map'; scene: MapScene; explore: 'province' | 'community' | { kind: MapPlaceKind; id: string }[]; caption?: RichText };
 
 /** Pregunta de elegir con las opciones fijas (Natural Science). */
 export interface ChoiceQuestion {

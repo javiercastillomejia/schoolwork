@@ -30,6 +30,27 @@ export type Expect =
   /** Número mixto (la parte de fracción puede ser equivalente). */
   | { type: 'mixed'; whole: number; n: number; d: number };
 
+/** Qué clase de sitio se marca en el mapa. */
+export type MapPlaceKind = 'province' | 'community' | 'city' | 'sea' | 'country';
+
+/**
+ * Un mapa de España (Social Science). La canguro salta hasta el sitio marcado
+ * (`mark`) o hasta la provincia que se toca. Los identificadores son los de
+ * src/maps/places.ts.
+ */
+export interface MapScene {
+  /** Provincias a las que se acerca el mapa; sin nada, se ve España entera. */
+  view?: string[];
+  /** Provincias de la zona que se estudia (se pintan un poco más). */
+  area?: string[];
+  /** Sitio marcado: se resalta y la canguro salta a su lado. */
+  mark?: { kind: MapPlaceKind; id: string };
+  /** Ciudades que se ven como puntos. */
+  cities?: string[];
+  /** Escribir los nombres de los mares. */
+  seas?: boolean;
+}
+
 export interface Field {
   label?: Rich;
   figure?: Figure;
@@ -57,12 +78,19 @@ export type Body =
   /** Unir parejas (de fracciones equivalentes). */
   | { type: 'pairs'; items: Frac[]; pairs: [number, number][] }
   /** Colorear (o rodear) la parte que se pide. */
-  | { type: 'color'; figures: ColorTarget[] };
+  | { type: 'color'; figures: ColorTarget[] }
+  /**
+   * Tocar un sitio en el mapa (`Task.map`). Vale cualquiera de las provincias
+   * de `accept` (todas las de una comunidad, si se pide una comunidad).
+   */
+  | { type: 'map'; level: 'province' | 'community'; accept: string[]; answer: Rich };
 
 export interface Task {
   text: Rich;
   figure?: Figure;
   body: Body;
+  /** Un mapa de España con la canguro (en vez de un dibujo). */
+  map?: MapScene;
   /** Explicación o solución paso a paso (se enseña al corregir). */
   why: Rich;
   /** De dónde sale, p. ej. "Hoja de repaso · ejercicio 7". */
@@ -76,7 +104,9 @@ export type Response =
   | { type: 'order'; value: number[] }
   | { type: 'classify'; values: (number | null)[] }
   | { type: 'pairs'; partner: number[] }
-  | { type: 'color'; values: boolean[][] };
+  | { type: 'color'; values: boolean[][] }
+  /** Provincia tocada en el mapa. */
+  | { type: 'map'; value: string | null };
 
 /** Casillas que tiene cada tipo de respuesta: número 1, fracción 2, mixto 3. */
 export function slots(expect: Expect): number {
@@ -100,6 +130,8 @@ export function emptyResponse(task: Task): Response {
       return { type: 'pairs', partner: body.items.map(() => -1) };
     case 'color':
       return { type: 'color', values: body.figures.map((fig) => Array.from({ length: fig.parts }, () => false)) };
+    case 'map':
+      return { type: 'map', value: null };
   }
 }
 
@@ -113,6 +145,7 @@ export function isComplete(task: Task, response: Response): boolean {
   if (body.type === 'classify' && response.type === 'classify') return response.values.every((v) => v !== null);
   if (body.type === 'pairs' && response.type === 'pairs') return response.partner.every((p) => p >= 0);
   if (body.type === 'color' && response.type === 'color') return response.values.some((fig) => fig.some(Boolean));
+  if (body.type === 'map' && response.type === 'map') return response.value !== null;
   return false;
 }
 
@@ -206,6 +239,8 @@ export function checkTask(task: Task, response: Response): Checked {
     });
   } else if (body.type === 'color' && response.type === 'color') {
     parts = body.figures.map((fig, i) => (response.values[i] ?? []).filter(Boolean).length === fig.target);
+  } else if (body.type === 'map' && response.type === 'map') {
+    parts = [response.value !== null && body.accept.includes(response.value)];
   }
   return { correct: parts.length > 0 && parts.every(Boolean), parts };
 }
@@ -270,6 +305,8 @@ export function answerText(task: Task): Rich {
       return body.pairs.map(([a, b]) => `${f(body.items[a]!)} y ${f(body.items[b]!)}`).join(' · ');
     case 'color':
       return body.figures.map((fig) => `${fig.target} de ${fig.parts}`).join(' · ');
+    case 'map':
+      return body.answer;
   }
 }
 
@@ -316,11 +353,16 @@ export function solvedResponse(task: Task): Response {
     }
     case 'color':
       return { type: 'color', values: body.figures.map((fig) => Array.from({ length: fig.parts }, (_, i) => i < fig.target)) };
+    case 'map':
+      return { type: 'map', value: body.accept[0] ?? null };
   }
 }
 
 /** Una pregunta de elegir con `count` opciones al azar (la buena siempre incluida). */
 export function choiceTask(text: Rich, correct: Rich, wrong: Rich[], why: Rich, count: number, rng: Rng): Task {
-  const picked = shuffle(wrong, rng).slice(0, Math.max(1, count - 1));
+  const picked = shuffle(
+    wrong.filter((w) => w !== correct),
+    rng,
+  ).slice(0, Math.max(1, count - 1));
   return { text, body: { type: 'choice', options: shuffle([correct, ...picked], rng), correct }, why };
 }

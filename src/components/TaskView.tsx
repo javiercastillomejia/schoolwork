@@ -1,14 +1,19 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { orderedIndexes, slots, type Body, type Checked, type Expect, type Response, type Task } from '../core/task';
 import type { Topic } from '../core/types';
 import { f } from '../lib/frac';
 import { plain } from '../lib/text';
+import { province, provincesOf } from '../maps/places';
 import { Figure, ShapeFigure } from './Figure';
 import { Icon } from './Icon';
 import { Rich } from './Rich';
+import type { Place, ProvinceState } from './SpainMap';
 import { SpeakButton } from './SpeakButton';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+// El mapa de España pesa: se carga aparte, solo en Social Science.
+const SpainMap = lazy(() => import('./SpainMap').then((m) => ({ default: m.SpainMap })));
 
 export type Phase = 'answer' | 'checked';
 
@@ -55,6 +60,17 @@ export function TaskView(props: TaskViewProps) {
             <Figure figure={task.figure} />
           </div>
         )}
+        {task.map && task.body.type !== 'map' && (
+          <div className="map-box">
+            <Suspense fallback={<div className="map-loading" />}>
+              <SpainMap
+                scene={task.map}
+                label="Mapa de España con un sitio marcado"
+                bubble={props.phase === 'checked' && task.body.type === 'choice' ? plain(task.body.correct, lang) : undefined}
+              />
+            </Suspense>
+          </div>
+        )}
       </section>
       <BodyView {...props} body={task.body} />
     </>
@@ -78,6 +94,8 @@ function BodyView(props: TaskViewProps & { body: Body }) {
       return <PairsBody {...props} body={body} />;
     case 'color':
       return <ColorBody {...props} body={body} />;
+    case 'map':
+      return <MapBody {...props} body={body} />;
   }
 }
 
@@ -504,6 +522,54 @@ function ColorBody({ body, response, onChange, phase, checked }: TaskViewProps &
           </div>
         );
       })}
+    </div>
+  );
+}
+
+// ---------- Tocar en el mapa ----------
+
+function MapBody({ task, body, response, onChange, phase, lang }: TaskViewProps & { body: Extract<Body, { type: 'map' }> }) {
+  if (response.type !== 'map') return null;
+  const answering = phase === 'answer';
+  const value = response.value;
+  const byCommunity = body.level === 'community';
+  // En las comunidades, tocar una provincia elige la comunidad entera.
+  const group = (id: string) => (byCommunity ? provincesOf(province(id).community).map((p) => p.id) : [id]);
+  const placeOf = (id: string): Place => (byCommunity ? { kind: 'community', id: province(id).community } : { kind: 'province', id });
+
+  const states: Record<string, ProvinceState> = {};
+  if (answering) {
+    if (value) for (const id of group(value)) states[id] = 'picked';
+  } else {
+    if (value && !body.accept.includes(value)) for (const id of group(value)) states[id] = 'bad';
+    for (const id of body.accept) states[id] = 'good';
+  }
+  const answer = body.accept[0];
+  const hop = answering ? (value ? placeOf(value) : null) : answer ? placeOf(answer) : null;
+  const what = byCommunity ? 'la comunidad' : 'la provincia';
+
+  return (
+    <div className="map-task">
+      <div className="map-box">
+        <Suspense fallback={<div className="map-loading" />}>
+          <SpainMap
+            scene={task.map ?? {}}
+            states={states}
+            hop={hop}
+            bubble={answering ? (value ? '¿Aquí?' : undefined) : plain(body.answer, lang)}
+            onPick={answering ? (id) => onChange({ type: 'map', value: id }) : undefined}
+            pickLabel={() => (byCommunity ? 'Una comunidad' : 'Una provincia')}
+            label={`Mapa de España: toca ${what}`}
+          />
+        </Suspense>
+      </div>
+      <p className="order-help" aria-live="polite">
+        {answering
+          ? value
+            ? 'Tula ha saltado ahí. Si no es, toca otro sitio.'
+            : `Toca ${what} en el mapa y Tula saltará hasta allí.`
+          : 'En verde, el sitio bueno.'}
+      </p>
     </div>
   );
 }

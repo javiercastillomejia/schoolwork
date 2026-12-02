@@ -10,6 +10,7 @@ Publicada en **https://javiercastillomejia.github.io/schoolwork/**
 | --- | --- | --- |
 | Natural Science (4º de Primaria, Anaya) | 🐨 **Koa, el koala** (gana una hoja de eucalipto por cada acierto a la primera) | Unit 2 · *Animals and human beings*: 10 temas, 114 preguntas y 25 palabras |
 | English | 🦎 **Baco, el camaleón** (cambia de color igual que los verbos irregulares cambian de forma; una estrella por cada acierto a la primera) | *Irregular verbs*: los 74 verbos de la hoja de clase en 11 semanas (la app de verbos que se hizo primero, ahora dentro de Schoolwork) |
+| Social Science (Ciencias Sociales) | 🦘 **Tula, la canguro** (salta de un lado a otro del mapa de España; clava una chincheta por cada acierto a la primera) | *Mapa de España*: las 50 provincias, las 17 comunidades autónomas (y Ceuta y Melilla) y sus capitales, en 10 temas, con mapa interactivo |
 | Matemáticas (4º de Primaria, Anaya) | 🦭 **Lola, la foca** (gana un pez por cada acierto a la primera; lleva una pelota partida en cuartos) | Unidad 3 · *Las fracciones*: 7 apartados del temario, la hoja de repaso del cole (26 ejercicios) y 16 palabras |
 
 ## Cómo funciona
@@ -24,6 +25,7 @@ Publicada en **https://javiercastillomejia.github.io/schoolwork/**
 - **Cajas de Leitner** (como en la app de verbos): cada pregunta sube de caja al acertarla y tarda más en volver (1, 3, 7 y 21 días). Si se falla, vuelve a la caja 1 y se repite unas preguntas después en la misma sesión.
 - **Tu camino**: los 10 temas, cada uno con su ficha de estudio (palabras clave resaltadas, tablas, cómic, mapa conceptual…), botón **Escuchar** (lee la ficha en inglés británico y va marcando lo que lee) y **Practise this topic**: 10 preguntas al azar del tema, con la explicación de cada respuesta. Estrellas según la mejor nota: ★★★ con 90 % o más, ★★ con 70 % (tema aprobado), ★ con 50 %.
 - **Ejercicios de mates de verdad**: escribir fracciones (numerador sobre denominador), números mixtos y decimales; comparar con <, > o =; ordenar tocando las fracciones; clasificar en propias, impropias y unitarias; unir parejas de equivalentes; colorear o rodear partes de barras, círculos y grupos; leer la recta numérica. Muchos salen **con números nuevos cada vez**, así que no se aprenden de memoria. En sumar, amplificar y simplificar vale cualquier fracción equivalente correcta.
+- **Mapa interactivo de España** (Social Science): Tula, la canguro, entra saltando por un lado del mapa y se pone junto a la provincia, comunidad, capital, mar o país que pregunta («¿Qué provincia señala Tula?»). En «Toca Soria en el mapa» se toca la provincia (en las comunidades vale cualquiera de sus provincias), Tula salta hasta allí y, al corregir, salta a la buena y dice su nombre. Las fichas traen el mapa para explorar (tocar una provincia o su nombre) y el botón **Mapa mudo**, que quita los nombres.
 - **Hoja de repaso**: los 26 ejercicios de la hoja del cole, en el mismo orden («Hacer la hoja entera») o 10 al azar, con la solución explicada de cada uno. Las soluciones están también en `src/subjects/matematicas/unidad-3/CONTENT.md`.
 - **Mapa conceptual con huecos**: en *Map your ideas!* se pueden esconder las palabras clave y destaparlas tocando, como los huecos del libro.
 - **Fichas**: el glosario en tarjetas que se giran (palabra y traducción delante, definición detrás), barajadas, con audio.
@@ -59,6 +61,14 @@ src/
         sheet.ts                 la hoja de repaso del cole, ejercicio a ejercicio
         kit.ts                   piezas para escribir ejercicios de fracciones
         content.test.ts          resuelve cada ejercicio y comprueba las soluciones de la hoja
+    social-science/
+      index.ts                   asignatura: colores (tierra) y mascota (Tula)
+      mapa-de-espana/
+        CONTENT.md               lo que hay que saber y las erratas de las fichas
+        zones.ts                 los temas de provincias (zona a zona)
+        study.ts                 temas y fichas (con el mapa para explorar)
+        questions.ts             preguntas generadas: cuál es, tócala, comunidad, capital…
+        content.test.ts          comprueba provincias, comunidades, mapa y preguntas
     natural-science/
       index.ts                   asignatura: nombre, colores y mascota
       unit-2/
@@ -76,7 +86,10 @@ src/
     quiz.ts                      opciones, estrellas, notas y examen
     profile.ts                   ajustes según la edad
     stats.ts                     racha y progreso de cada tema
-  mascots/                       dibujos de las mascotas (Koa, el koala; Lola, la foca)
+  maps/
+    places.ts                    provincias, comunidades, capitales, mares y países
+    spain-geo.ts                 el mapa ya dibujado (generado por scripts/build-spain-map.mjs)
+  mascots/                       dibujos de las mascotas (Koa, el koala; Lola, la foca; Tula, la canguro)
   components/                    piezas de la interfaz (ficha, pregunta, corrección…)
   screens/                       inicio, unidad, tema, preguntas, examen, fichas y ajustes
   storage/store.ts               guardado del progreso
@@ -94,7 +107,7 @@ Las direcciones son del tipo `#/natural-science/unit-2/topic/char`, así que se 
 4. Añádela a la lista `units` de la asignatura en `src/subjects/<asignatura>/index.ts`.
 5. `npm test` comprueba los datos. Si guardas también el `CONTENT.md` de la unidad, copia `content.test.ts` y ajusta los números.
 
-Las fichas de estudio admiten estos bloques (ver `src/core/types.ts`): `heading`, `p`, `list`, `table`, `pairs`, `tip`, `note` (nota en español para la familia, no se lee en voz alta), `dialogue` (cómic), `tree` (mapa conceptual), `steps` y `figure` (barra, círculo, grupo o recta numérica). Las palabras clave se escriben entre `**dobles asteriscos**` y las fracciones entre corchetes: `[3/4]`, `[2 1/2]` (número mixto) o `[?/8]` (hueco). En español, las fracciones se leen en voz alta con palabras («tres cuartos»).
+Las fichas de estudio admiten estos bloques (ver `src/core/types.ts`): `heading`, `p`, `list`, `table`, `pairs`, `tip`, `note` (nota en español para la familia, no se lee en voz alta), `dialogue` (cómic), `tree` (mapa conceptual), `steps`, `figure` (barra, círculo, grupo o recta numérica) y `map` (mapa de España para explorar). Los ejercicios pueden llevar un mapa (`map`, con el sitio que se marca) y la respuesta «tocar en el mapa». Las palabras clave se escriben entre `**dobles asteriscos**` y las fracciones entre corchetes: `[3/4]`, `[2 1/2]` (número mixto) o `[?/8]` (hueco). En español, las fracciones se leen en voz alta con palabras («tres cuartos»).
 
 ### Unidades con app propia
 
@@ -117,6 +130,10 @@ npm run dev     # servidor de desarrollo
 npm test        # tests (Vitest)
 npm run build   # compilación de producción en dist/
 ```
+
+### El mapa de España
+
+`src/maps/spain-geo.ts` se genera con `scripts/build-spain-map.mjs` (datos de es-atlas, del IGN, con licencia MIT, y de world-atlas para los países vecinos). Solo hace falta volver a generarlo si se quiere cambiar el dibujo; las instrucciones están al principio del script. El mapa se carga aparte, solo al abrir Social Science.
 
 ## Publicación
 

@@ -17,7 +17,9 @@ export function TopicScreen({ unit, progress, settings, go, back, at, updateUnit
   const [reading, setReading] = useState<number | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [gaps, setGaps] = useState(false);
-  const hasMap = blocks.some((b) => b.type === 'tree');
+  const hasMap = blocks.some((b) => b.type === 'tree' || b.type === 'map');
+  // El mapa de España (Social Science) se esconde como un mapa mudo.
+  const geoMap = blocks.some((b) => b.type === 'map');
   const stopRef = useRef<() => void>(() => {});
   const sheet = useRef<HTMLDivElement>(null);
   const best = progress.best[topicId];
@@ -115,7 +117,7 @@ export function TopicScreen({ unit, progress, settings, go, back, at, updateUnit
       {hasMap && (
         <div className="gap-toggle" role="group" aria-label="Cómo ver el mapa">
           <button type="button" className={`filter-chip ${!gaps ? 'is-selected' : ''}`} aria-pressed={!gaps} onClick={() => setGaps(false)}>
-            Ver el mapa
+            {geoMap ? 'Con nombres' : 'Ver el mapa'}
           </button>
           <button
             type="button"
@@ -123,7 +125,7 @@ export function TopicScreen({ unit, progress, settings, go, back, at, updateUnit
             aria-pressed={gaps}
             onClick={() => setGaps(true)}
           >
-            🎯 Completa los huecos
+            {geoMap ? '🎯 Mapa mudo' : '🎯 Completa los huecos'}
           </button>
         </div>
       )}
