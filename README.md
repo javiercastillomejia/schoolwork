@@ -11,6 +11,7 @@ Publicada en **https://javiercastillomejia.github.io/schoolwork/**
 | Natural Science (4º de Primaria, Anaya) | 🐨 **Koa, el koala** (gana una hoja de eucalipto por cada acierto a la primera) | Unit 2 · *Animals and human beings*: 10 temas, 114 preguntas y 25 palabras |
 | English | 🦎 **Baco, el camaleón** (cambia de color igual que los verbos irregulares cambian de forma; una estrella por cada acierto a la primera) | *Irregular verbs*: los 74 verbos de la hoja de clase en 11 semanas (la app de verbos que se hizo primero, ahora dentro de Schoolwork) |
 | Social Science (Ciencias Sociales) | 🦘 **Tula, la canguro** (salta de un lado a otro del mapa de España; clava una chincheta por cada acierto a la primera) | *Mapa de España*: las 50 provincias, las 17 comunidades autónomas (y Ceuta y Melilla) y sus capitales, en 10 temas, con mapa interactivo |
+| Música | 🐤 **Trino, el canario** (amarillo como la caja del carillón; canta las notas mientras se toca) | *Carillón*: un xilófono de 25 barras con los colores del carillón de clase, para tocar libre o practicar **Jingle Bells** (estrofa y estribillo, como la ficha) |
 | Matemáticas (4º de Primaria, Anaya) | 🦭 **Lola, la foca** (gana un pez por cada acierto a la primera; lleva una pelota partida en cuartos) | Unidad 3 · *Las fracciones*: 7 apartados del temario, la hoja de repaso del cole (26 ejercicios) y 16 palabras |
 
 ## Cómo funciona
@@ -38,6 +39,16 @@ El progreso se guarda en el navegador del dispositivo (localStorage). Se puede b
 ### English · Irregular verbs
 
 Es la app de verbos irregulares tal cual (Baco, semanas, presentar cada verbo, elegir y escribir con corrección de erratas, «Mis verbos», repaso a su aire y examen en tabla como la hoja), metida como unidad con **app propia**: se abre a pantalla completa con sus colores. El nombre y la edad los pone Schoolwork (se cambian en los ajustes generales) y la racha es común a todas las asignaturas. Su progreso se guarda aparte (`verbos-irregulares:v1`).
+
+### Música · Carillón
+
+Otra unidad con app propia (`src/subjects/musica/carillon/app/`), pensada para practicar en la tablet o el móvil sin llevar el carillón a cuestas:
+
+- **El instrumento**: 25 barras, de SOL↓ a SOL↑, como el carillón de clase: abajo las 15 de colores (DO rojo, RE naranja, MI amarillo, FA verde, SOL azul claro, LA azul, SI morado), más largas a la izquierda, y arriba las 10 azules de los sostenidos. Se toca con varios dedos a la vez y, en *Tocar libre*, también deslizando el dedo. El sonido se sintetiza (Web Audio), sin archivos.
+- **En horizontal y a pantalla completa**: si el móvil está en vertical, el carillón se dibuja girado, así que vale aunque esté puesto el bloqueo de rotación. El botón ⛶ pone la pantalla completa donde el navegador lo permite (Android, iPad, ordenador; en iPhone, mejor instalar la app en la pantalla de inicio). La pantalla no se apaga mientras se practica.
+- **Jingle Bells**: las 16 filas de la ficha (8 de estrofa y 8 de estribillo), con las notas arriba y la letra debajo, igual que en papel. Se toca nota a nota y Trino avisa si una no es la buena. Tres niveles de ayuda: *Con luces* (brilla la barra que toca), *Sin luces* (solo la ficha) y *De memoria* (solo la letra). **🔊 Fila** y **🔊 Estrofa/Estribillo** la tocan para escucharla y cantarla (el ritmo es aproximado: la ficha no lo trae).
+- Los nombres de las barras se cambian con el botón de arriba: DO · C, DO RE MI, C D E o sin nombres.
+- **Reto de hoy**: tocar la canción entera. El porcentaje del inicio cuenta las filas tocadas alguna vez sin fallos. Su progreso se guarda aparte (`carillon:v1`). La ficha, pasada a texto, está en `src/subjects/musica/carillon/CONTENT.md`; para añadir otra canción, mira `songs.ts`.
 
 El progreso que hubiera en la app antigua (`zunoagency.github.io/Irregular-verbs`) no pasa solo a esta: cada web guarda sus datos por separado en el navegador.
 
@@ -89,7 +100,13 @@ src/
   maps/
     places.ts                    provincias, comunidades, capitales, mares y países
     spain-geo.ts                 el mapa ya dibujado (generado por scripts/build-spain-map.mjs)
-  mascots/                       dibujos de las mascotas (Koa, el koala; Lola, la foca; Tula, la canguro)
+    musica/
+      index.ts                   asignatura: colores (sol) y mascota (Trino)
+      carillon/
+        index.ts                 unidad con app propia: resumen para el inicio y borrar progreso
+        CONTENT.md               la ficha de Jingle Bells pasada a texto
+        app/                     el carillón: barras (notes.ts), canciones (songs.ts), sonido (audio.ts) y estilos
+  mascots/                       dibujos de las mascotas (Koa, el koala; Lola, la foca; Tula, la canguro; Trino, el canario)
   components/                    piezas de la interfaz (ficha, pregunta, corrección…)
   screens/                       inicio, unidad, tema, preguntas, examen, fichas y ajustes
   storage/store.ts               guardado del progreso
