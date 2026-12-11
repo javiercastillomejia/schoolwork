@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AgePicker } from '../components/AgePicker';
 import { Icon } from '../components/Icon';
+import { currentAccount, logOut } from '../lib/account';
 import { canSpeak } from '../lib/speech';
 import { cleanName, unitKey, type Settings as SettingsData, type Store } from '../storage/store';
 import { SUBJECTS } from '../subjects';
@@ -18,6 +19,7 @@ export function Settings({ store, onChange, onResetUnit, onResetAll, onBack }: P
   const { settings } = store;
   const [name, setName] = useState(settings.name);
   const [confirm, setConfirm] = useState<string | null>(null);
+  const account = currentAccount();
 
   function saveName() {
     const clean = cleanName(name);
@@ -83,6 +85,22 @@ export function Settings({ store, onChange, onResetUnit, onResetAll, onBack }: P
               onChange={(event) => onChange({ ...settings, autoSpeak: event.target.checked })}
             />
           </label>
+        </section>
+      )}
+
+      {account && (
+        <section className="card">
+          <h2 className="section-title">Cuenta</h2>
+          <div className="account-row">
+            <span>
+              <span className="muted small">Has entrado como </span>
+              <strong>{account.email}</strong>
+            </span>
+            <button type="button" className="btn btn-secondary" onClick={logOut}>
+              Cerrar sesión
+            </button>
+          </div>
+          <p className="muted small">El progreso se queda guardado en este dispositivo aunque cierres la sesión.</p>
         </section>
       )}
 
