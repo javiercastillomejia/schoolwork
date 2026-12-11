@@ -688,6 +688,41 @@ button {
   gap: 18px;
 }
 
+/* ---------- Cuenta (alta con invitación y entrar) ---------- */
+
+.access-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.access-tabs .chip-option {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 0 10px;
+}
+
+.access-error {
+  background: var(--oops-soft);
+  color: var(--oops-text);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-weight: 700;
+}
+
+.account-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.account-row strong {
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Inicio (asignaturas) ---------- */
 
 .home-head {

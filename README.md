@@ -52,6 +52,34 @@ Otra unidad con app propia (`src/subjects/musica/carillon/app/`), pensada para p
 
 El progreso que hubiera en la app antigua (`zunoagency.github.io/Irregular-verbs`) no pasa solo a esta: cada web guarda sus datos por separado en el navegador.
 
+## Cuentas por invitación
+
+Si se configura un servidor [PocketBase](https://pocketbase.io), Schoolwork pide una cuenta antes de nada y **solo se puede crear con una invitación** (cada código vale para una cuenta). Sin servidor configurado, la app va como antes, sin cuentas (así funciona también `npm run dev`).
+
+- **Crear la cuenta**: con el enlace de invitación (`…/schoolwork/#/alta/<código>`) el código ya viene puesto; si no, se escribe a mano en «Tengo una invitación». Se elige correo y contraseña (mejor de una persona adulta de la familia).
+- **Entrar** en otro dispositivo: «Ya tengo cuenta». La sesión dura 30 días y se renueva sola cada vez que se abre la app con conexión; sin conexión se sigue entrando.
+- **Quitar el acceso**: borrar el usuario en el panel de PocketBase. La próxima vez que abra la app con conexión, vuelve a la pantalla de entrar.
+- **Cerrar sesión**: en Ajustes. El progreso sigue guardado en el dispositivo (todavía no se sincroniza entre dispositivos).
+- Si alguien olvida la contraseña, se le pone una nueva desde el panel (no hay correo de recuperación porque PocketBase no tiene configurado el envío).
+
+### Ponerlo en marcha (PocketBase en Coolify)
+
+1. En Coolify, el servicio PocketBase tiene que ir por **https** (en el dominio del servicio, `https://…`): la web está en https y el navegador no deja llamar a un servidor http.
+2. Entra al panel (`https://<tu-pocketbase>/_/`) y crea el superusuario.
+3. Prepara las colecciones y las reglas (se puede repetir):
+   ```bash
+   PB_URL=https://<tu-pocketbase> PB_ADMIN_EMAIL=... PB_ADMIN_PASSWORD=... node scripts/pocketbase-setup.mjs
+   ```
+4. En GitHub, **Settings → Secrets and variables → Actions → Variables**, crea la variable `POCKETBASE_URL` con `https://<tu-pocketbase>` y vuelve a publicar (Actions → «Tests y publicación» → Run workflow).
+5. Invita a alguien (escribe el código y el enlace para mandarlo):
+   ```bash
+   PB_URL=... PB_ADMIN_EMAIL=... PB_ADMIN_PASSWORD=... node scripts/pocketbase-invite.mjs "Para quién es"
+   ```
+   O desde el panel: colección `invites` → «New record» (el código se genera solo; la nota es para acordarte de a quién se la diste).
+6. Programa copias de seguridad de PocketBase (en Coolify o en *Settings → Backups* del panel).
+
+Las reglas que deja `pocketbase-setup.mjs`: nadie puede ver ni crear invitaciones salvo el administrador; una cuenta solo se crea con un código que exista y que no se haya usado; cada usuario solo ve su propia cuenta y no puede cambiarse el código; solo correo y contraseña (sin Google ni similares).
+
 ## Estructura
 
 ```
@@ -110,6 +138,8 @@ src/
   components/                    piezas de la interfaz (ficha, pregunta, corrección…)
   screens/                       inicio, unidad, tema, preguntas, examen, fichas y ajustes
   storage/store.ts               guardado del progreso
+  lib/account.ts                 cuentas (PocketBase): alta con invitación, entrar y salir
+  screens/Access.tsx             pantalla de crear la cuenta o entrar
 ```
 
 Las direcciones son del tipo `#/natural-science/unit-2/topic/char`, así que se puede guardar el enlace a un tema concreto.

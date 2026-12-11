@@ -38,3 +38,9 @@ describe('rutas', () => {
     expect(parentOf({ name: 'cards', ...base })).toEqual({ name: 'unit', ...base });
   });
 });
+
+describe('enlace de invitación', () => {
+  it('lleva al inicio (el código lo lee la pantalla de la cuenta)', () => {
+    expect(parseHash('#/alta/abc123def456')).toEqual({ name: 'hub' });
+  });
+});
