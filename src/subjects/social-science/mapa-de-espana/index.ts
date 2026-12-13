@@ -16,4 +16,13 @@ export const mapaDeEspana: UnitContent = {
   study: STUDY,
   questions: QUESTIONS,
   glossary: GLOSSARY,
+  exams: [
+    {
+      id: 'comunidades-y-capitales',
+      emoji: '📝',
+      title: 'Comunidades y capitales',
+      subtitle: 'Las comunidades autónomas y sus capitales',
+      topics: ['comunidades', 'capitales'],
+    },
+  ],
 };

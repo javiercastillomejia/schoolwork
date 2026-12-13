@@ -21,6 +21,8 @@ export interface ExamRecord {
   grade: number;
   percent: number;
   day: number;
+  /** Examen de solo unos temas (id de `UnitContent.exams`); sin él, es el examen final. */
+  exam?: string;
 }
 
 export interface UnitProgress {
@@ -78,7 +80,12 @@ export function markStudied(store: Store, today: number): Store {
 }
 
 export function addExam(exams: ExamRecord[], record: ExamRecord): ExamRecord[] {
-  return [...exams, record].slice(-MAX_EXAMS);
+  // Se guardan los últimos MAX_EXAMS de cada examen (el final y cada uno de solo unos temas).
+  const all = [...exams, record];
+  const extra = all.filter((e) => e.exam === record.exam).length - MAX_EXAMS;
+  if (extra <= 0) return all;
+  const drop = new Set(all.filter((e) => e.exam === record.exam).slice(0, extra));
+  return all.filter((e) => !drop.has(e));
 }
 
 /** Falta el nombre o la edad. */
@@ -127,7 +134,9 @@ function cleanUnit(value: unknown): UnitProgress {
     cards,
     best,
     exams: Array.isArray(u.exams)
-      ? u.exams.filter((e): e is ExamRecord => isNumber(e?.grade) && isNumber(e?.percent) && isNumber(e?.day))
+      ? u.exams
+          .filter((e): e is ExamRecord => isNumber(e?.grade) && isNumber(e?.percent) && isNumber(e?.day))
+          .map((e) => ({ grade: e.grade, percent: e.percent, day: e.day, ...(typeof e.exam === 'string' ? { exam: e.exam } : {}) }))
       : [],
     read: Array.isArray(u.read) ? u.read.filter((id): id is string => typeof id === 'string') : [],
     rewards: isNumber(u.rewards) && u.rewards >= 0 ? u.rewards : 0,

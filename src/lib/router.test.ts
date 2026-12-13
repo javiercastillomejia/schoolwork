@@ -9,6 +9,8 @@ describe('rutas', () => {
     { name: 'settings' },
     { name: 'unit', ...base },
     { name: 'topic', ...base, topic: 'char' },
+    { name: 'exam', ...base },
+    { name: 'exam', ...base, exam: 'comunidades-y-capitales' },
     { name: 'session', ...base, request: { kind: 'topic', topicId: 'nut' } },
     { name: 'session', ...base, request: { kind: 'topic', topicId: 'repaso', all: true } },
     { name: 'session', ...base, request: { kind: 'daily' } },

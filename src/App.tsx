@@ -116,7 +116,7 @@ export default function App() {
       if (route.name === 'unit') content = <UnitHome {...props} />;
       else if (route.name === 'topic') content = <TopicScreen key={route.topic} {...props} topicId={route.topic} />;
       else if (route.name === 'session') content = <Session key={visit} {...props} request={route.request} />;
-      else if (route.name === 'exam') content = <Exam key={visit} {...props} />;
+      else if (route.name === 'exam') content = <Exam key={visit} {...props} examId={route.exam} />;
       else content = <Cards key={visit} {...props} />;
     }
   }

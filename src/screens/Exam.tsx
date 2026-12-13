@@ -22,17 +22,22 @@ interface Paper {
 }
 
 /** Examen final como en clase: preguntas de toda la unidad, sin corrección hasta el final. */
-export function Exam(props: UnitScreenProps) {
+export function Exam(props: UnitScreenProps & { examId?: string }) {
   const { unit, subject, progress, settings, update, updateUnit, back, go, at } = props;
+  // Examen de solo unos temas (p. ej., «Comunidades y capitales»); si no, el examen final de toda la unidad.
+  const partial = props.examId ? unit.exams?.find((e) => e.id === props.examId) : undefined;
+  const examKey = partial?.id;
   const [phase, setPhase] = useState<'intro' | 'questions' | 'results'>('intro');
   const [paper] = useState<Paper>(() => {
     const profile = profileForAge(settings.age);
     // Las hojas de ejercicios largas se practican aparte; el examen mezcla el resto.
     // Si hay ejercicios que salen con números nuevos, el examen se hace con esos: así cada examen es distinto.
     const sheets = new Set(unit.topics.filter((t) => t.sheet).map((t) => t.id));
-    const candidates = unit.questions.filter((q) => !sheets.has(q.topic));
+    const only = partial ? new Set(partial.topics) : undefined;
+    const candidates = unit.questions.filter((q) => !sheets.has(q.topic) && (!only || only.has(q.topic)));
     const fresh = candidates.filter((q) => q.kind === 'task' && q.generated);
-    const pool = { ...unit, questions: fresh.length >= 20 ? fresh : candidates };
+    const topics = only ? unit.topics.filter((t) => only.has(t.id)) : unit.topics;
+    const pool = { ...unit, topics, questions: fresh.length >= 20 ? fresh : candidates };
     const questions = examQuestions(pool);
     return { questions, tasks: questions.map((q) => taskFor(q, profile)) };
   });
@@ -40,8 +45,9 @@ export function Exam(props: UnitScreenProps) {
   const [index, setIndex] = useState(0);
   const [today] = useState(dayNumber);
   const { mascot } = subject;
-  const last = progress.exams[progress.exams.length - 1];
-  const best = progress.exams.reduce<number | undefined>((m, e) => (m === undefined || e.grade > m ? e.grade : m), undefined);
+  const mine = progress.exams.filter((e) => e.exam === examKey);
+  const last = mine[mine.length - 1];
+  const best = mine.reduce<number | undefined>((m, e) => (m === undefined || e.grade > m ? e.grade : m), undefined);
   const total = paper.tasks.length;
 
   const task = paper.tasks[index];
@@ -64,7 +70,12 @@ export function Exam(props: UnitScreenProps) {
         ...u,
         cards,
         rewards: u.rewards + right,
-        exams: addExam(u.exams, { grade: gradeOf(right, total), percent: percentOf(right, total), day: today }),
+        exams: addExam(u.exams, {
+          grade: gradeOf(right, total),
+          percent: percentOf(right, total),
+          day: today,
+          ...(examKey ? { exam: examKey } : {}),
+        }),
       };
     });
     update((s) => markStudied(s, today));
@@ -82,9 +93,9 @@ export function Exam(props: UnitScreenProps) {
           <span className="topbar-title muted small">{unit.label} · Examen</span>
           <span className="topbar-spacer" />
         </header>
-        <h1 className="title">Examen final</h1>
+        <h1 className="title">{partial ? partial.title : 'Examen final'}</h1>
         <MascotSays mascot={mascot}>
-          {total} preguntas al azar de toda la unidad. Como en clase: no te diré si están bien hasta el final. ¡Tú puedes,{' '}
+          {total} preguntas al azar {partial ? `de ${partial.subtitle.toLowerCase()}` : 'de toda la unidad'}. Como en clase: no te diré si están bien hasta el final. ¡Tú puedes,{' '}
           {settings.name}!
         </MascotSays>
         <div className="stat-tiles">
@@ -167,7 +178,7 @@ export function Exam(props: UnitScreenProps) {
               Practicar mis fallos ({missedIds.length}) <Icon name="arrowRight" size={22} strokeWidth={3} />
             </button>
           )}
-          <button type="button" className="btn btn-secondary btn-block" onClick={() => go({ name: 'exam', ...at }, { replace: true })}>
+          <button type="button" className="btn btn-secondary btn-block" onClick={() => go({ name: 'exam', ...at, exam: examKey }, { replace: true })}>
             <Icon name="retry" size={20} strokeWidth={2.6} /> Otro examen
           </button>
           <button type="button" className="btn btn-secondary btn-block" onClick={back}>
