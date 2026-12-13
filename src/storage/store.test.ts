@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanName, emptyStore, markStudied, needsProfile, parseStore, unitKey, updateUnit } from './store';
+import { addExam, cleanName, emptyStore, markStudied, needsProfile, parseStore, unitKey, updateUnit } from './store';
 
 describe('guardado', () => {
   it('sin datos o con datos rotos empieza de cero', () => {
@@ -49,5 +49,13 @@ describe('guardado', () => {
     store = markStudied(markStudied(store, 10), 10);
     expect(store.units[key]?.rewards).toBe(3);
     expect(store.studyDays).toEqual([10]);
+  });
+
+  it('guarda a qué examen es cada nota y conserva el orden', () => {
+    const exams = addExam(addExam([], { grade: 7, percent: 70, day: 1 }), { grade: 9, percent: 90, day: 2, exam: 'comunidades-y-capitales' });
+    expect(exams.map((e) => e.exam)).toEqual([undefined, 'comunidades-y-capitales']);
+    const raw = JSON.stringify({ version: 1, units: { 'a/b': { exams } } });
+    const stored = parseStore(raw);
+    expect(stored.units['a/b']?.exams.map((e) => e.exam)).toEqual([undefined, 'comunidades-y-capitales']);
   });
 });

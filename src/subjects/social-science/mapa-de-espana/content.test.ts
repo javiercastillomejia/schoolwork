@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { examQuestions } from '../../../core/quiz';
 import { checkTask, emptyResponse, solvedResponse, type Task } from '../../../core/task';
 import { seededRng } from '../../../lib/random';
 import { CITIES, COMMUNITIES, PROVINCES, provincesOf } from '../../../maps/places';
@@ -140,6 +141,23 @@ describe('Social Science · Mapa de España', () => {
       const wrong = body.options.filter((o) => o !== body.correct);
       expect(wrong).not.toContain('Santa Cruz de Tenerife');
       expect(wrong).not.toContain('Las Palmas de Gran Canaria');
+    }
+  });
+
+  it('el examen de comunidades y capitales solo pregunta esos dos temas', () => {
+    const exam = mapaDeEspana.exams?.find((e) => e.id === 'comunidades-y-capitales');
+    expect(exam).toBeDefined();
+    const only = new Set(exam!.topics);
+    const pool = {
+      ...mapaDeEspana,
+      topics: mapaDeEspana.topics.filter((t) => only.has(t.id)),
+      questions: mapaDeEspana.questions.filter((q) => only.has(q.topic)),
+    };
+    for (let seed = 1; seed <= 20; seed++) {
+      const questions = examQuestions(pool, seededRng(seed));
+      expect(questions).toHaveLength(20);
+      expect(new Set(questions.map((q) => q.id)).size).toBe(20);
+      for (const q of questions) expect(only.has(q.topic)).toBe(true);
     }
   });
 });

@@ -10,7 +10,7 @@ Publicada en **https://javiercastillomejia.github.io/schoolwork/**
 | --- | --- | --- |
 | Natural Science (4º de Primaria, Anaya) | 🐨 **Koa, el koala** (gana una hoja de eucalipto por cada acierto a la primera) | Unit 2 · *Animals and human beings*: 10 temas, 114 preguntas y 25 palabras |
 | English | 🦎 **Baco, el camaleón** (cambia de color igual que los verbos irregulares cambian de forma; una estrella por cada acierto a la primera) | *Irregular verbs*: los 74 verbos de la hoja de clase en 11 semanas (la app de verbos que se hizo primero, ahora dentro de Schoolwork) |
-| Social Science (Ciencias Sociales) | 🦘 **Tula, la canguro** (salta de un lado a otro del mapa de España; clava una chincheta por cada acierto a la primera) | *Mapa de España*: las 50 provincias, las 17 comunidades autónomas (y Ceuta y Melilla) y sus capitales, en 10 temas, con mapa interactivo |
+| Social Science (Ciencias Sociales) | 🦘 **Tula, la canguro** (salta de un lado a otro del mapa de España; clava una chincheta por cada acierto a la primera) | *Mapa de España*: las 50 provincias, las 17 comunidades autónomas (y Ceuta y Melilla) y sus capitales, en 10 temas, con mapa interactivo y un examen solo de comunidades y capitales |
 | Música | 🐤 **Trino, el canario** (amarillo como la caja del carillón; canta las notas mientras se toca) | *Carillón*: un xilófono de 25 barras con los colores del carillón de clase, para tocar libre o practicar **Jingle Bells** (estrofa y estribillo, como la ficha) |
 | Matemáticas (4º de Primaria, Anaya) | 🦭 **Lola, la foca** (gana un pez por cada acierto a la primera; lleva una pelota partida en cuartos) | Unidad 3 · *Las fracciones*: 7 apartados del temario, la hoja de repaso del cole (26 ejercicios) y 16 palabras |
 
@@ -32,6 +32,7 @@ Publicada en **https://javiercastillomejia.github.io/schoolwork/**
 - **Fichas**: el glosario en tarjetas que se giran (palabra y traducción delante, definición detrás), barajadas, con audio.
 - **Mis fallos**: repasa las preguntas que más cuestan.
 - **Examen final**: 20 preguntas al azar de toda la unidad, sin corrección hasta el final, nota sobre 10 (Sobresaliente, Notable, Bien, Suficiente, Insuficiente), corrección completa y "Practicar mis fallos". Los fallos vuelven al reto.
+- **Exámenes de solo unos temas**: una unidad puede traer exámenes aparte (en `exams` de su `index.ts`), con las mismas reglas que el final. En Social Science está **Comunidades y capitales** (`#/social-science/mapa-de-espana/exam/comunidades-y-capitales`): 20 preguntas solo de los temas *Las comunidades autónomas* y *Las capitales*. Su nota se guarda aparte de la del examen final.
 - **Racha** de días seguidos estudiando (común a todas las asignaturas) y premios de la mascota.
 
 El progreso se guarda en el navegador del dispositivo (localStorage). Se puede borrar por unidad desde **Ajustes**.

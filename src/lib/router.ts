@@ -11,7 +11,7 @@ export type Route =
   | { name: 'unit'; subject: string; unit: string }
   | { name: 'topic'; subject: string; unit: string; topic: string }
   | { name: 'session'; subject: string; unit: string; request: SessionRequest }
-  | { name: 'exam'; subject: string; unit: string }
+  | { name: 'exam'; subject: string; unit: string; exam?: string }
   | { name: 'cards'; subject: string; unit: string };
 
 export type UnitRoute = Exclude<Route, { name: 'hub' } | { name: 'settings' }>;
@@ -49,7 +49,7 @@ export function parseHash(hash: string): Route {
         request: arg ? { kind: 'mistakes', questionIds: arg.split(',').filter(Boolean) } : { kind: 'mistakes' },
       };
     case 'exam':
-      return { name: 'exam', ...base };
+      return arg && SLUG.test(arg) ? { name: 'exam', ...base, exam: arg } : { name: 'exam', ...base };
     case 'cards':
       return { name: 'cards', ...base };
     default:
@@ -81,6 +81,7 @@ export function toHash(route: Route): string {
       if (route.name === 'unit') return base;
       if (route.name === 'topic') return `${base}/topic/${encodeURIComponent(route.topic)}`;
       if (route.name === 'session') return `${base}/${requestPath(route.request)}`;
+      if (route.name === 'exam' && route.exam) return `${base}/exam/${encodeURIComponent(route.exam)}`;
       return `${base}/${route.name}`;
     }
   }

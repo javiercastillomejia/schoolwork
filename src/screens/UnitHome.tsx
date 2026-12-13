@@ -23,8 +23,13 @@ export function UnitHome({ subject, unit, progress, settings, studyDays, go, bac
   const summary = unitSummary(unit, cards, best);
   const streak = currentStreak(studyDays, today);
   const mistakes = hardest(unit, cards).length;
-  const lastExam = progress.exams[progress.exams.length - 1];
-  const bestExam = progress.exams.reduce<number | undefined>((m, e) => (m === undefined || e.percent > m ? e.percent : m), undefined);
+  const bestOf = (exam?: string) =>
+    progress.exams
+      .filter((e) => e.exam === exam)
+      .reduce<number | undefined>((m, e) => (m === undefined || e.percent > m ? e.percent : m), undefined);
+  const finals = progress.exams.filter((e) => !e.exam);
+  const lastExam = finals[finals.length - 1];
+  const bestExam = bestOf();
   const { mascot } = subject;
 
   const reviews = daily.reviewCount;
@@ -187,6 +192,27 @@ export function UnitHome({ subject, unit, progress, settings, studyDays, go, bac
                     <span className="topic-best">
                       {tp.best === undefined ? (tp.state === 'started' ? 'empezado' : 'sin hacer') : `${tp.best} %`}
                     </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+          {unit.exams?.map((exam) => {
+            const examBest = bestOf(exam.id);
+            return (
+              <li key={exam.id} className={`topic-step is-goal ${(examBest ?? 0) >= PASS_PERCENT ? 'is-done' : ''}`}>
+                <button type="button" className="topic-card topic-card-goal" onClick={() => go({ name: 'exam', ...at, exam: exam.id })}>
+                  <span className="topic-emoji" aria-hidden="true">
+                    {exam.emoji}
+                  </span>
+                  <span className="topic-text">
+                    <span className="topic-number">Examen</span>
+                    <span className="topic-title">{exam.title}</span>
+                    <span className="topic-subtitle">20 preguntas de {exam.subtitle.toLowerCase()}</span>
+                  </span>
+                  <span className="topic-score">
+                    <Stars count={starsFor(examBest)} />
+                    <span className="topic-best">{examBest === undefined ? 'sin hacer' : `${examBest} %`}</span>
                   </span>
                 </button>
               </li>

@@ -110,4 +110,17 @@ export interface UnitContent {
   study: Record<string, StudyBlock[]>;
   questions: Question[];
   glossary: GlossaryTerm[];
+  /** Exámenes de solo unos temas (además del examen final de toda la unidad). */
+  exams?: PartialExam[];
+}
+
+/** Examen de solo unos temas, p. ej. «Comunidades y capitales». */
+export interface PartialExam {
+  /** Identificador en la URL (`#/…/exam/<id>`) y en las notas guardadas. */
+  id: string;
+  title: string;
+  subtitle: string;
+  emoji: string;
+  /** Temas de los que salen las preguntas. */
+  topics: string[];
 }
