@@ -4,7 +4,7 @@
  *   - en `users`, el campo `invite` y la regla de alta: solo se crea una cuenta
  *     con un código que exista, y cada código vale una vez;
  *   - se entra con nombre de usuario (los niños no tienen correo); el correo es opcional;
- *   - sesiones de 30 días (se renuevan solas cada vez que se abre la app);
+ *   - sesiones de 7 días: pasada una semana hay que volver a poner la contraseña;
  *   - sin entrar con Google y similares (solo correo y contraseña).
  *
  * Uso (PocketBase 0.23 o más nuevo):
@@ -71,7 +71,7 @@ await pb.collections.update('users', {
   passwordAuth: { ...users.passwordAuth, enabled: true, identityFields: ['username', 'email'] },
   oauth2: { ...users.oauth2, enabled: false },
   otp: { ...users.otp, enabled: false },
-  authToken: { ...users.authToken, duration: 30 * 24 * 60 * 60 },
+  authToken: { ...users.authToken, duration: 7 * 24 * 60 * 60 },
 });
-console.log('✓ Usuarios: alta solo con invitación, con nombre de usuario (correo opcional), sesiones de 30 días.');
+console.log('✓ Usuarios: alta solo con invitación, con nombre de usuario (correo opcional), sesiones de 7 días.');
 console.log('\nListo. Para invitar a alguien: node scripts/pocketbase-invite.mjs "Para quién es"');

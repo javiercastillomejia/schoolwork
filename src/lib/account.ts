@@ -8,9 +8,10 @@ import PocketBase, { ClientResponseError } from 'pocketbase';
  * funciona como siempre, sin cuentas (así va también `npm run dev`).
  *
  * PocketBase guarda la sesión en el navegador (localStorage), así que una vez
- * dentro se puede estudiar sin conexión. Cada vez que se abre la app con
- * conexión se renueva la sesión; si la cuenta se ha borrado en el panel,
- * se cierra.
+ * dentro se puede estudiar sin conexión. La sesión caduca a los días que diga
+ * el token de PocketBase (7, con pocketbase-setup.mjs) y la app no la alarga:
+ * pasado ese tiempo hay que volver a poner la contraseña, para no olvidarla.
+ * Si la cuenta se borra en el panel, se cierra la próxima vez que haya conexión.
  */
 
 const URL = (import.meta.env.VITE_POCKETBASE_URL as string | undefined)?.trim() ?? '';
@@ -30,14 +31,20 @@ export interface Account {
 
 const USERS = 'users';
 
+/** Cuenta con la sesión en vigor; null si no hay o si ha caducado. */
 export function currentAccount(): Account | null {
   const record = pb?.authStore.record;
-  if (!record || record.collectionName !== USERS) return null;
+  if (!pb || !record || record.collectionName !== USERS || !pb.authStore.isValid) return null;
   return {
     id: record.id,
     username: String(record['username'] || record['email'] || ''),
     name: String(record['name'] ?? '').trim(),
   };
+}
+
+/** Había sesión en este dispositivo, pero ha caducado. */
+export function sessionExpired(): boolean {
+  return !!pb?.authStore.record && !pb.authStore.isValid;
 }
 
 /** Avisa cuando se entra o se sale (también desde otra pestaña). */
@@ -152,13 +159,15 @@ export function logOut(): void {
 }
 
 /**
- * Renueva la sesión al abrir la app. Sin conexión no hace nada (se sigue
- * dentro); si el servidor dice que la cuenta ya no vale, se cierra la sesión.
+ * Comprueba al abrir la app que la cuenta sigue existiendo, sin alargar la
+ * sesión (no usa authRefresh, que daría un token nuevo). Sin conexión no hace
+ * nada; si el servidor dice que la cuenta ya no vale, se cierra la sesión.
  */
-export async function refreshAccount(): Promise<'ok' | 'offline' | 'revoked'> {
-  if (!pb || !currentAccount()) return 'ok';
+export async function checkAccount(): Promise<'ok' | 'offline' | 'revoked'> {
+  const account = currentAccount();
+  if (!pb || !account) return 'ok';
   try {
-    await pb.collection(USERS).authRefresh();
+    await pb.collection(USERS).getOne(account.id);
     return 'ok';
   } catch (error) {
     if (error instanceof ClientResponseError && [401, 403, 404].includes(error.status)) {

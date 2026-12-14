@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useState } from 'react';
-import { accountsEnabled, currentAccount, inviteFromHash, onAccountChange, refreshAccount } from './lib/account';
+import { accountsEnabled, checkAccount, currentAccount, inviteFromHash, onAccountChange, sessionExpired } from './lib/account';
 import { stopSpeaking } from './lib/speech';
 import { parentOf, parseHash, toHash, type Route } from './lib/router';
 import { Access } from './screens/Access';
@@ -23,24 +23,43 @@ interface HistoryState {
 
 const depthNow = () => (window.history.state as HistoryState | null)?.depth ?? 0;
 
+const EXPIRED = 'La sesión ha caducado: vuelve a escribir tu usuario y tu contraseña para seguir.';
+
 export default function App() {
   const [store, setStore] = useState<Store>(loadStore);
   const [saveFailed, setSaveFailed] = useState(false);
   const [{ route, visit }, setNav] = useState(() => ({ route: parseHash(window.location.hash), visit: 0 }));
   const [account, setAccount] = useState(currentAccount);
-  const [accessNotice, setAccessNotice] = useState<string>();
+  const [accessNotice, setAccessNotice] = useState(() => (sessionExpired() ? EXPIRED : undefined));
   // Enlace de invitación (#/alta/<código>): se lee una vez al abrir.
   const [invite] = useState(() => inviteFromHash(window.location.hash));
   const locked = accountsEnabled && account === null;
 
-  // Al abrir con conexión se renueva la sesión; si la cuenta se ha dado de baja, se vuelve a la pantalla de entrar.
+  // Al abrir con conexión se comprueba la cuenta; si se ha dado de baja, se vuelve a la pantalla de entrar.
   useEffect(() => {
     const stop = onAccountChange(setAccount);
-    void refreshAccount().then((result) => {
+    void checkAccount().then((result) => {
       if (result === 'revoked') setAccessNotice('Esta cuenta ya no tiene acceso. Si crees que es un error, pregunta a quien te invitó.');
     });
     return stop;
   }, []);
+
+  // La sesión caduca aunque la app esté abierta (o en segundo plano en el móvil): se mira al volver y cada minuto.
+  useEffect(() => {
+    if (!accountsEnabled || account === null) return;
+    const check = () => {
+      if (currentAccount() === null) {
+        setAccessNotice(EXPIRED);
+        setAccount(null);
+      }
+    };
+    const timer = window.setInterval(check, 60_000);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [account]);
 
   useEffect(() => {
     setSaveFailed(!saveStore(store));
