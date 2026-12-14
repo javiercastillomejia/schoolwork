@@ -1,6 +1,8 @@
 import { Suspense, useCallback, useEffect, useState } from 'react';
+import { accountsEnabled, currentAccount, inviteFromHash, onAccountChange, refreshAccount } from './lib/account';
 import { stopSpeaking } from './lib/speech';
 import { parentOf, parseHash, toHash, type Route } from './lib/router';
+import { Access } from './screens/Access';
 import { Cards } from './screens/Cards';
 import { Exam } from './screens/Exam';
 import { Hub } from './screens/Hub';
@@ -25,6 +27,20 @@ export default function App() {
   const [store, setStore] = useState<Store>(loadStore);
   const [saveFailed, setSaveFailed] = useState(false);
   const [{ route, visit }, setNav] = useState(() => ({ route: parseHash(window.location.hash), visit: 0 }));
+  const [account, setAccount] = useState(currentAccount);
+  const [accessNotice, setAccessNotice] = useState<string>();
+  // Enlace de invitación (#/alta/<código>): se lee una vez al abrir.
+  const [invite] = useState(() => inviteFromHash(window.location.hash));
+  const locked = accountsEnabled && account === null;
+
+  // Al abrir con conexión se renueva la sesión; si la cuenta se ha dado de baja, se vuelve a la pantalla de entrar.
+  useEffect(() => {
+    const stop = onAccountChange(setAccount);
+    void refreshAccount().then((result) => {
+      if (result === 'revoked') setAccessNotice('Esta cuenta ya no tiene acceso. Si crees que es un error, pregunta a quien te invitó.');
+    });
+    return stop;
+  }, []);
 
   useEffect(() => {
     setSaveFailed(!saveStore(store));
@@ -62,7 +78,21 @@ export default function App() {
   let content;
   let fullScreen = false;
 
-  if (needsProfile(settings)) {
+  if (locked) {
+    content = (
+      <Access
+        mascot={SUBJECTS[0]!.mascot}
+        invite={invite}
+        notice={accessNotice}
+        onDone={(next) => {
+          setAccount(next);
+          setAccessNotice(undefined);
+          if (invite) go({ name: 'hub' }, { replace: true }); // quita el código de invitación de la dirección
+          window.scrollTo(0, 0);
+        }}
+      />
+    );
+  } else if (needsProfile(settings)) {
     content = (
       <Welcome
         settings={settings}
@@ -122,7 +152,7 @@ export default function App() {
   }
 
   const theme =
-    needsProfile(settings) || route.name === 'hub' || route.name === 'settings'
+    locked || needsProfile(settings) || route.name === 'hub' || route.name === 'settings'
       ? 'home'
       : (findUnit(route.subject, route.unit)?.subject.theme ?? 'home');
 

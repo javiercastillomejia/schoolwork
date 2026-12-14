@@ -26,6 +26,8 @@ export function parseHash(hash: string): Route {
     .map((p) => decodeURIComponent(p));
   if (parts.length === 0) return { name: 'hub' };
   if (parts.length === 1 && parts[0] === 'settings') return { name: 'settings' };
+  // Enlace de invitación (#/alta/<código>): lo lee la pantalla de la cuenta; detrás está el inicio.
+  if (parts[0] === 'alta') return { name: 'hub' };
   const [subject, unit, page, arg] = parts;
   if (!subject || !unit || !SLUG.test(subject) || !SLUG.test(unit)) return { name: 'hub' };
   const base = { subject, unit };

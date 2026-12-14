@@ -26,6 +26,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          # Servidor de cuentas (PocketBase). Si la variable no existe, la app va sin cuentas.
+          VITE_POCKETBASE_URL: ${{ vars.POCKETBASE_URL }}
       - if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
         uses: actions/upload-pages-artifact@v3
         with:
