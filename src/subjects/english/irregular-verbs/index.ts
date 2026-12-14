@@ -4,7 +4,8 @@ import { VERBS } from './app/data/verbs';
 import { profileForAge } from './app/engine/profile';
 import { planDaily } from './app/engine/session';
 import { dayNumber } from './app/engine/srs';
-import { emptyProgress, loadProgress, saveProgress } from './app/storage/progress';
+import { markReset } from '../../../storage/changes';
+import { emptyProgress, loadProgress, saveProgress, STORAGE_KEY } from './app/storage/progress';
 
 /**
  * Los verbos irregulares: la app que se hizo primero, aparte, ahora dentro de
@@ -34,6 +35,7 @@ export const irregularVerbs: CustomUnit = {
     };
   },
   reset() {
+    markReset(STORAGE_KEY);
     const progress = loadProgress();
     saveProgress({ ...emptyProgress(), settings: { ...progress.settings } });
   },

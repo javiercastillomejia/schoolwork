@@ -107,7 +107,11 @@ export function Settings({ store, onChange, onResetUnit, onResetAll, onBack }: P
 
       <section className="card">
         <h2 className="section-title">Empezar de cero</h2>
-        <p className="muted small">Borra el progreso guardado en este dispositivo. No se puede deshacer.</p>
+        <p className="muted small">
+          {currentAccount()
+            ? 'Borra el progreso guardado, también en tu cuenta y en tus otros dispositivos. No se puede deshacer.'
+            : 'Borra el progreso guardado en este dispositivo. No se puede deshacer.'}
+        </p>
         {units.map((unit) => (
           <div key={unit.key} className="reset-row">
             <span>

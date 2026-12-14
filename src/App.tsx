@@ -1,6 +1,7 @@
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { accountsEnabled, checkAccount, currentAccount, inviteFromHash, onAccountChange, sessionExpired } from './lib/account';
 import { stopSpeaking } from './lib/speech';
+import { claimDevice, PULLED_EVENT, startSync, syncNow } from './lib/sync';
 import { parentOf, parseHash, toHash, type Route } from './lib/router';
 import { Access } from './screens/Access';
 import { Cards } from './screens/Cards';
@@ -12,7 +13,8 @@ import { TopicScreen } from './screens/TopicScreen';
 import type { UnitScreenProps } from './screens/types';
 import { UnitHome } from './screens/UnitHome';
 import { Welcome } from './screens/Welcome';
-import { cleanName, emptyStore, loadStore, needsProfile, saveStore, unitKey, unitOf, updateUnit, type Store } from './storage/store';
+import { markReset } from './storage/changes';
+import { cleanName, emptyStore, loadStore, needsProfile, saveStore, STORAGE_KEY, unitKey, unitOf, updateUnit, type Store } from './storage/store';
 import { allStudyDays, findUnit, SUBJECTS } from './subjects';
 import { isCustom } from './subjects/types';
 
@@ -30,6 +32,8 @@ export default function App() {
   const [saveFailed, setSaveFailed] = useState(false);
   const [{ route, visit }, setNav] = useState(() => ({ route: parseHash(window.location.hash), visit: 0 }));
   const [account, setAccount] = useState(currentAccount);
+  // Recién entrado: se está descargando el progreso de la cuenta.
+  const [restoring, setRestoring] = useState(false);
   const [accessNotice, setAccessNotice] = useState(() => (sessionExpired() ? EXPIRED : undefined));
   // Enlace de invitación (#/alta/<código>): se lee una vez al abrir.
   const [invite] = useState(() => inviteFromHash(window.location.hash));
@@ -60,6 +64,19 @@ export default function App() {
       document.removeEventListener('visibilitychange', check);
     };
   }, [account]);
+
+  // Con sesión, el progreso se sincroniza con la cuenta (para seguir en otro dispositivo).
+  useEffect(() => {
+    if (!accountsEnabled || account === null) return;
+    if (claimDevice(account.id)) setStore(loadStore());
+    const reload = () => setStore(loadStore());
+    window.addEventListener(PULLED_EVENT, reload);
+    const stop = startSync();
+    return () => {
+      stop();
+      window.removeEventListener(PULLED_EVENT, reload);
+    };
+  }, [account?.id]);
 
   useEffect(() => {
     setSaveFailed(!saveStore(store));
@@ -105,6 +122,12 @@ export default function App() {
         notice={accessNotice}
         onDone={(next) => {
           setAccount(next);
+          if (next) {
+            // Si el dispositivo tenía el progreso de otra cuenta, se quita; luego se descarga el de esta.
+            if (claimDevice(next.id)) setStore(loadStore());
+            setRestoring(true);
+            void syncNow().finally(() => setRestoring(false));
+          }
           // El nombre de la cuenta es el nombre con el que la app (y la mascota) se dirige a la persona.
           const name = next ? cleanName(next.name) : '';
           if (name) setStore((s) => ({ ...s, settings: { ...s.settings, name } }));
@@ -114,6 +137,8 @@ export default function App() {
         }}
       />
     );
+  } else if (restoring && needsProfile(settings)) {
+    content = <p className="loading">Cargando tu progreso…</p>;
   } else if (needsProfile(settings)) {
     content = (
       <Welcome
@@ -132,8 +157,14 @@ export default function App() {
       <Settings
         store={store}
         onChange={(next) => setStore((s) => ({ ...s, settings: next }))}
-        onResetUnit={(key) => setStore((s) => ({ ...s, units: { ...s.units, [key]: undefined } }))}
-        onResetAll={() => setStore((s) => ({ ...emptyStore(), settings: s.settings }))}
+        onResetUnit={(key) => {
+          markReset(STORAGE_KEY);
+          setStore((s) => ({ ...s, units: { ...s.units, [key]: undefined } }));
+        }}
+        onResetAll={() => {
+          markReset(STORAGE_KEY);
+          setStore((s) => ({ ...emptyStore(), settings: s.settings }));
+        }}
         onBack={back}
       />
     );

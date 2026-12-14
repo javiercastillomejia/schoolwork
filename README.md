@@ -60,14 +60,15 @@ Si se configura un servidor [PocketBase](https://pocketbase.io), Schoolwork pide
 - **Crear la cuenta**: con el enlace de invitación (`…/schoolwork/#/alta/<código>`) el código ya viene puesto; si no, se escribe a mano en «Tengo una invitación». Se escribe el **nombre** de la persona (es como la llama la app y la mascota; al entrar en otro dispositivo se pone solo) y se elige un **nombre de usuario** y una contraseña: no hace falta correo, porque los niños no suelen tenerlo (el nombre se guarda en minúsculas y sin tildes, «Ana García» → `ana.garcia`).
 - **Entrar** en otro dispositivo: «Ya tengo cuenta», con el usuario (o el correo, si la cuenta lo tiene). La sesión dura **7 días** desde que se pone la contraseña y no se alarga al usar la app: pasada la semana hay que volver a escribirla (así no se olvida). Mientras dura, se entra también sin conexión. El plazo se cambia en el panel: `users` → *Options* → *Auth token duration* (en segundos; 604800 = 7 días).
 - **Quitar el acceso**: borrar el usuario en el panel de PocketBase. La próxima vez que abra la app con conexión, vuelve a la pantalla de entrar.
-- **Cerrar sesión**: en Ajustes. El progreso sigue guardado en el dispositivo (todavía no se sincroniza entre dispositivos).
+- **Progreso en la cuenta**: el progreso (también el de los verbos y el carillón) se guarda en la cuenta, así que se puede seguir en cualquier dispositivo. Se guarda primero en el dispositivo (se puede estudiar sin conexión) y se sincroniza al abrir la app, unos segundos después de cada cambio, al dejarla y al volver la conexión. Si dos dispositivos han estudiado a la vez, se juntan: no se pierde nada (días, tarjetas, notas, exámenes y premios). El progreso que ya había en un dispositivo antes de esto se sube a la cuenta con la que se entre la primera vez. «Borrar progreso» en Ajustes lo borra también en la cuenta y en los otros dispositivos.
+- **Cerrar sesión**: en Ajustes. El progreso sigue en el dispositivo; si después entra **otra** cuenta en ese dispositivo, se quita de él y se descarga el de la nueva (lo que no se hubiera llegado a subir de la anterior se pierde).
 - Si alguien olvida la contraseña, se le pone una nueva desde el panel (colección `users` → el usuario → *Change password*). También se pueden crear cuentas a mano ahí: basta con `username` y contraseña; el correo es opcional.
 
 ### Ponerlo en marcha (PocketBase en Coolify)
 
 1. En Coolify, el servicio PocketBase tiene que ir por **https** (en el dominio del servicio, `https://…`): la web está en https y el navegador no deja llamar a un servidor http.
 2. Entra al panel (`https://<tu-pocketbase>/_/`) y crea el superusuario.
-3. Prepara las colecciones y las reglas (se puede repetir):
+3. Prepara las colecciones y las reglas (se puede repetir; si ya lo pasaste antes, vuelve a pasarlo para crear la colección `progress`):
    ```bash
    PB_URL=https://<tu-pocketbase> PB_ADMIN_EMAIL=... PB_ADMIN_PASSWORD=... node scripts/pocketbase-setup.mjs
    ```
@@ -79,7 +80,7 @@ Si se configura un servidor [PocketBase](https://pocketbase.io), Schoolwork pide
    O desde el panel: colección `invites` → «New record» (el código se genera solo; la nota es para acordarte de a quién se la diste).
 6. Programa copias de seguridad de PocketBase (en Coolify o en *Settings → Backups* del panel).
 
-Las reglas que deja `pocketbase-setup.mjs`: nadie puede ver ni crear invitaciones salvo el administrador; una cuenta solo se crea con un código que exista y que no se haya usado; cada usuario solo ve su propia cuenta y no puede cambiarse el código; se entra con nombre de usuario (o correo, si lo tiene) y contraseña, sin Google ni similares.
+Las reglas que deja `pocketbase-setup.mjs`: nadie puede ver ni crear invitaciones salvo el administrador; una cuenta solo se crea con un código que exista y que no se haya usado; cada usuario solo ve su propia cuenta y no puede cambiarse el código; cada usuario solo ve y cambia su propio progreso (colección `progress`, un registro por usuario con todo en JSON, que se borra si se borra el usuario); se entra con nombre de usuario (o correo, si lo tiene) y contraseña, sin Google ni similares.
 
 ## Estructura
 

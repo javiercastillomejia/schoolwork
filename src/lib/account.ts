@@ -122,6 +122,11 @@ export function friendlyError(error: unknown, action: 'signup' | 'login'): strin
   return 'No se ha podido crear la cuenta. Inténtalo otra vez.';
 }
 
+/** El cliente de PocketBase (null si las cuentas no están activadas). */
+export function pocketbase(): PocketBase | null {
+  return pb;
+}
+
 function client(): PocketBase {
   if (!pb) throw new Error('Las cuentas no están activadas');
   return pb;

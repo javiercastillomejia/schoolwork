@@ -1,5 +1,7 @@
 import { MAX_AGE, MIN_AGE } from '../core/profile';
 import type { CardState, Cards } from '../core/srs';
+import { progressSaved } from './changes';
+import { maxByKey, mergeCards, mergeRecords, unionDays, unionList } from './merge';
 
 /**
  * Todo el progreso vive en el navegador (localStorage) bajo una sola clave:
@@ -46,7 +48,7 @@ export interface Store {
   units: Record<string, UnitProgress | undefined>;
 }
 
-const STORAGE_KEY = 'schoolwork:v1';
+export const STORAGE_KEY = 'schoolwork:v1';
 const MAX_EXAMS = 60;
 
 export function emptyUnit(): UnitProgress {
@@ -180,8 +182,45 @@ export function loadStore(): Store {
 export function saveStore(store: Store): boolean {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    progressSaved();
     return true;
   } catch {
     return false;
   }
+}
+
+/** Sin nada estudiado todavía (un dispositivo recién estrenado). */
+function isPristine(store: Store): boolean {
+  return store.studyDays.length === 0 && Object.values(store.units).every((u) => u === undefined);
+}
+
+/** Fusiona el progreso de dos dispositivos: lo hecho en cualquiera de los dos se queda. */
+export function mergeStores(local: Store, remote: Store): Store {
+  // Los ajustes son los de este dispositivo; si aún está sin estrenar, los de la cuenta.
+  const base = isPristine(local) ? remote.settings : local.settings;
+  const other = base === local.settings ? remote.settings : local.settings;
+  const units: Record<string, UnitProgress | undefined> = {};
+  for (const key of unionList(Object.keys(local.units), Object.keys(remote.units))) {
+    const a = local.units[key];
+    const b = remote.units[key];
+    units[key] = a && b ? mergeUnits(a, b) : (a ?? b);
+  }
+  return {
+    version: 1,
+    settings: { ...base, name: base.name || other.name, age: base.age ?? other.age },
+    studyDays: unionDays(local.studyDays, remote.studyDays),
+    units,
+  };
+}
+
+function mergeUnits(a: UnitProgress, b: UnitProgress): UnitProgress {
+  // Se guardan como mucho MAX_EXAMS de cada examen, como al añadirlos.
+  const exams = mergeRecords(a.exams, b.exams).reduce<ExamRecord[]>((all, exam) => addExam(all, exam), []);
+  return {
+    cards: mergeCards(a.cards, b.cards),
+    best: maxByKey(a.best, b.best),
+    exams,
+    read: unionList(a.read, b.read),
+    rewards: Math.max(a.rewards, b.rewards),
+  };
 }

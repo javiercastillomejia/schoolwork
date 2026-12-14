@@ -1,5 +1,7 @@
 import { WEEKS } from '../data/verbs';
 import { MAX_AGE, MIN_AGE } from '../engine/profile';
+import { progressSaved } from '../../../../../storage/changes';
+import { mergeCards, mergeRecords, unionDays } from '../../../../../storage/merge';
 import type { CardState } from '../engine/srs';
 
 export interface Settings {
@@ -45,7 +47,7 @@ export function lastExam(exams: ExamRecord[], key: string): ExamRecord | undefin
   return [...exams].reverse().find((exam) => exam.key === key);
 }
 
-const STORAGE_KEY = 'verbos-irregulares:v1';
+export const STORAGE_KEY = 'verbos-irregulares:v1';
 
 export function emptyProgress(): Progress {
   return {
@@ -74,9 +76,17 @@ function cleanAge(value: unknown): number | null {
 }
 
 export function loadProgress(): Progress {
+  try {
+    return parseProgress(window.localStorage.getItem(STORAGE_KEY));
+  } catch {
+    return emptyProgress();
+  }
+}
+
+/** Lee lo guardado; si falta o está estropeado, empieza de cero sin fallar. */
+export function parseProgress(raw: string | null): Progress {
   const fresh = emptyProgress();
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return fresh;
     const parsed = JSON.parse(raw) as Partial<Progress>;
     if (parsed.version !== 1) return fresh;
@@ -110,8 +120,32 @@ function isExamRecord(value: unknown): value is ExamRecord {
 export function saveProgress(progress: Progress): boolean {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    progressSaved();
     return true;
   } catch {
     return false;
   }
+}
+
+/** Fusiona el progreso de dos dispositivos: lo hecho en cualquiera de los dos se queda. */
+export function mergeProgress(local: Progress, remote: Progress): Progress {
+  // Los ajustes son los de este dispositivo; si aún no ha empezado, los de la cuenta.
+  const fresh = local.studyDays.length === 0 && !local.settings.onboarded;
+  const base = fresh ? remote.settings : local.settings;
+  const other = fresh ? local.settings : remote.settings;
+  return {
+    version: 1,
+    cards: mergeCards(local.cards, remote.cards),
+    settings: {
+      ...base,
+      name: base.name || other.name,
+      age: base.age ?? other.age,
+      // La clase solo avanza: la semana más adelantada.
+      currentWeek: Math.max(base.currentWeek, other.currentWeek),
+      onboarded: base.onboarded || other.onboarded,
+    },
+    studyDays: unionDays(local.studyDays, remote.studyDays),
+    stars: Math.max(local.stars, remote.stars),
+    exams: mergeRecords(local.exams, remote.exams).slice(-MAX_EXAMS),
+  };
 }

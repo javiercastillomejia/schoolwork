@@ -1,7 +1,8 @@
 import { lazy } from 'react';
 import { dayNumber } from '../../../core/srs';
 import type { CustomUnit } from '../../types';
-import { emptyProgress, linesToday, loadProgress, saveProgress } from './app/progress';
+import { markReset } from '../../../storage/changes';
+import { emptyProgress, linesToday, loadProgress, saveProgress, STORAGE_KEY } from './app/progress';
 import { JINGLE_BELLS, linesOf } from './app/songs';
 
 const LINES = linesOf(JINGLE_BELLS);
@@ -35,6 +36,7 @@ export const carillon: CustomUnit = {
     };
   },
   reset() {
+    markReset(STORAGE_KEY);
     const progress = loadProgress();
     saveProgress({ ...emptyProgress(), prefs: { ...progress.prefs, line: 0 } });
   },
