@@ -132,7 +132,8 @@ export default function App() {
           const name = next ? cleanName(next.name) : '';
           if (name) setStore((s) => ({ ...s, settings: { ...s.settings, name } }));
           setAccessNotice(undefined);
-          if (invite) go({ name: 'hub' }, { replace: true }); // quita el código de invitación de la dirección
+          // Tras entrar, siempre al inicio (no a la pantalla donde se cerró la sesión, como Ajustes); también quita el código de invitación de la dirección.
+          go({ name: 'hub' }, { replace: true });
           window.scrollTo(0, 0);
         }}
       />
