@@ -91,6 +91,9 @@ export function friendlyError(error: unknown, action: 'signup' | 'login'): strin
   if (fields['username']) return `El nombre de usuario tiene que tener entre ${MIN_USERNAME} y ${MAX_USERNAME} letras o números.`;
   if (fields['password']) return `La contraseña tiene que tener al menos ${MIN_PASSWORD} caracteres.`;
   if (fields['invite']?.code === 'validation_not_unique') return 'Esta invitación ya se ha usado. Pide otra.';
+  // Otro campo obligatorio en PocketBase que la app no rellena: es de configuración, no del código.
+  const other = Object.keys(fields)[0];
+  if (other) return `No se ha podido crear la cuenta: PocketBase pide el campo «${other}». Avisa a quien te invitó.`;
   // Con la regla de alta de PocketBase, un código que no existe responde 400 o 403 sin más detalle.
   if (error.status === 400 || error.status === 403) return 'El código de invitación no es válido o ya se ha usado.';
   return 'No se ha podido crear la cuenta. Inténtalo otra vez.';
