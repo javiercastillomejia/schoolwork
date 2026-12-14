@@ -1,3 +1,6 @@
+import { progressSaved } from '../../../../storage/changes';
+import { unionDays, unionList } from '../../../../storage/merge';
+
 /** Progreso del carillón, guardado aparte (como los verbos). */
 
 export type Mode = 'free' | 'song';
@@ -23,7 +26,7 @@ export interface Progress {
   prefs: { mode: Mode; help: Help; names: Names; line: number };
 }
 
-const STORAGE_KEY = 'carillon:v1';
+export const STORAGE_KEY = 'carillon:v1';
 
 export function emptyProgress(): Progress {
   return {
@@ -36,9 +39,17 @@ export function emptyProgress(): Progress {
 }
 
 export function loadProgress(): Progress {
+  try {
+    return parseProgress(window.localStorage.getItem(STORAGE_KEY));
+  } catch {
+    return emptyProgress();
+  }
+}
+
+/** Lee lo guardado; si falta o está estropeado, empieza de cero sin fallar. */
+export function parseProgress(raw: string | null): Progress {
   const empty = emptyProgress();
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return empty;
     const saved = JSON.parse(raw) as Partial<Progress>;
     if (saved.version !== 1) return empty;
@@ -57,6 +68,7 @@ export function loadProgress(): Progress {
 export function saveProgress(progress: Progress): boolean {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    progressSaved();
     return true;
   } catch {
     return false;
@@ -77,5 +89,29 @@ export function recordLine(progress: Progress, key: string, perfect: boolean, da
     lines: { ...progress.lines, [key]: { played: prev.played + 1, perfect: prev.perfect + (perfect ? 1 : 0) } },
     today: { day, lines: today.includes(key) ? today : [...today, key] },
     studyDays: progress.studyDays.includes(day) ? progress.studyDays : [...progress.studyDays, day],
+  };
+}
+
+/** Fusiona el progreso de dos dispositivos: lo tocado en cualquiera de los dos se queda. */
+export function mergeProgress(local: Progress, remote: Progress): Progress {
+  const lines: Record<string, LineRecord> = {};
+  for (const key of unionList(Object.keys(local.lines), Object.keys(remote.lines))) {
+    const a = local.lines[key];
+    const b = remote.lines[key];
+    lines[key] = a && b ? { played: Math.max(a.played, b.played), perfect: Math.max(a.perfect, b.perfect) } : (a ?? b)!;
+  }
+  const today =
+    local.today.day === remote.today.day
+      ? { day: local.today.day, lines: unionList(local.today.lines, remote.today.lines) }
+      : local.today.day > remote.today.day
+        ? local.today
+        : remote.today;
+  return {
+    version: 1,
+    lines,
+    today,
+    studyDays: unionDays(local.studyDays, remote.studyDays),
+    // Preferencias de este dispositivo; si aún no ha tocado nada, las de la cuenta.
+    prefs: local.studyDays.length === 0 ? remote.prefs : local.prefs,
   };
 }
