@@ -12,7 +12,7 @@ import { TopicScreen } from './screens/TopicScreen';
 import type { UnitScreenProps } from './screens/types';
 import { UnitHome } from './screens/UnitHome';
 import { Welcome } from './screens/Welcome';
-import { emptyStore, loadStore, needsProfile, saveStore, unitKey, unitOf, updateUnit, type Store } from './storage/store';
+import { cleanName, emptyStore, loadStore, needsProfile, saveStore, unitKey, unitOf, updateUnit, type Store } from './storage/store';
 import { allStudyDays, findUnit, SUBJECTS } from './subjects';
 import { isCustom } from './subjects/types';
 
@@ -86,6 +86,9 @@ export default function App() {
         notice={accessNotice}
         onDone={(next) => {
           setAccount(next);
+          // El nombre de la cuenta es el nombre con el que la app (y la mascota) se dirige a la persona.
+          const name = next ? cleanName(next.name) : '';
+          if (name) setStore((s) => ({ ...s, settings: { ...s.settings, name } }));
           setAccessNotice(undefined);
           if (invite) go({ name: 'hub' }, { replace: true }); // quita el código de invitación de la dirección
           window.scrollTo(0, 0);

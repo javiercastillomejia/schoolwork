@@ -4,12 +4,14 @@ import { MascotSays } from '../components/Mascot';
 import {
   cleanInviteCode,
   cleanUsername,
+  MAX_NAME,
   friendlyError,
   logIn,
   MAX_USERNAME,
   MIN_PASSWORD,
   MIN_USERNAME,
   signUp,
+  suggestUsername,
   type Account,
 } from '../lib/account';
 import type { MascotInfo } from '../mascots/types';
@@ -30,6 +32,9 @@ export function Access({ mascot, invite, notice, onDone }: Props) {
   const [mode, setMode] = useState<Mode>(invite ? 'signup' : 'login');
   const [code, setCode] = useState(invite ?? '');
   const [user, setUser] = useState('');
+  const [name, setName] = useState('');
+  // El usuario se propone a partir del nombre hasta que se escribe a mano.
+  const [userTouched, setUserTouched] = useState(false);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +42,7 @@ export function Access({ mascot, invite, notice, onDone }: Props) {
   const signingUp = mode === 'signup';
   const username = cleanUsername(user);
   const ready = signingUp
-    ? cleanInviteCode(code) !== '' && username.length >= MIN_USERNAME && password.length >= MIN_PASSWORD
+    ? cleanInviteCode(code) !== '' && name.trim() !== '' && username.length >= MIN_USERNAME && password.length >= MIN_PASSWORD
     : user.trim() !== '' && password !== '';
 
   async function submit(event: FormEvent) {
@@ -46,7 +51,7 @@ export function Access({ mascot, invite, notice, onDone }: Props) {
     setBusy(true);
     setError(null);
     try {
-      onDone(signingUp ? await signUp(code, user, password) : await logIn(user, password));
+      onDone(signingUp ? await signUp({ invite: code, name, username: user, password }) : await logIn(user, password));
     } catch (err) {
       setError(friendlyError(err, mode));
       setBusy(false);
@@ -69,7 +74,7 @@ export function Access({ mascot, invite, notice, onDone }: Props) {
         <h1 className="title">{signingUp ? 'Crear la cuenta' : 'Entrar'}</h1>
         <p className="muted">
           {signingUp
-            ? 'Schoolwork es solo para invitados. Pon el código de tu invitación y elige tu nombre de usuario y una contraseña.'
+            ? 'Schoolwork es solo para invitados. Pon el código de tu invitación y escribe tu nombre, elige un nombre de usuario y una contraseña.'
             : 'Entra con tu nombre de usuario y tu contraseña.'}
         </p>
       </header>
@@ -120,6 +125,28 @@ export function Access({ mascot, invite, notice, onDone }: Props) {
           </div>
         )}
 
+        {signingUp && (
+          <div className="field">
+            <label className="field-label" htmlFor="person-name">
+              Nombre
+            </label>
+            <input
+              id="person-name"
+              className="text-input"
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value);
+                if (!userTouched) setUser(suggestUsername(event.target.value));
+              }}
+              placeholder="Por ejemplo, Ana"
+              autoComplete="name"
+              autoCapitalize="words"
+              maxLength={MAX_NAME}
+            />
+            <p className="muted small">Así te llamará la mascota.</p>
+          </div>
+        )}
+
         <div className="field">
           <label className="field-label" htmlFor="username">
             Nombre de usuario
@@ -128,7 +155,10 @@ export function Access({ mascot, invite, notice, onDone }: Props) {
             id="username"
             className="text-input"
             value={user}
-            onChange={(event) => setUser(event.target.value)}
+            onChange={(event) => {
+              setUser(event.target.value);
+              setUserTouched(true);
+            }}
             placeholder={signingUp ? 'Por ejemplo, ana.garcia' : undefined}
             autoComplete="username"
             autoCapitalize="none"

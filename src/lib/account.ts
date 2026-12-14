@@ -24,6 +24,8 @@ export interface Account {
   id: string;
   /** Nombre de usuario con el que se entra (los niños no suelen tener correo). */
   username: string;
+  /** Nombre de la persona («Ana»): es como la app y la mascota la llaman. */
+  name: string;
 }
 
 const USERS = 'users';
@@ -31,7 +33,11 @@ const USERS = 'users';
 export function currentAccount(): Account | null {
   const record = pb?.authStore.record;
   if (!record || record.collectionName !== USERS) return null;
-  return { id: record.id, username: String(record['username'] || record['email'] || '') };
+  return {
+    id: record.id,
+    username: String(record['username'] || record['email'] || ''),
+    name: String(record['name'] ?? '').trim(),
+  };
 }
 
 /** Avisa cuando se entra o se sale (también desde otra pestaña). */
@@ -56,6 +62,7 @@ export function inviteFromHash(hash: string): string | null {
 export const MIN_PASSWORD = 8;
 export const MIN_USERNAME = 3;
 export const MAX_USERNAME = 30;
+export const MAX_NAME = 24;
 
 /**
  * Nombre de usuario: minúsculas sin tildes, números, punto, guion y guion bajo
@@ -70,6 +77,14 @@ export function cleanUsername(name: string): string {
     .replace(/\s+/g, '.')
     .replace(/[^a-z0-9._-]/g, '')
     .slice(0, MAX_USERNAME);
+}
+
+/**
+ * Propuesta de usuario a partir del nombre: «Ana García López» → «ana.garcia».
+ * Se puede cambiar; solo es para no tener que pensarlo.
+ */
+export function suggestUsername(name: string): string {
+  return cleanUsername(name.trim().split(/\s+/).slice(0, 2).join(' '));
 }
 
 /** Para entrar vale el nombre de usuario o, si la cuenta lo tiene, el correo. */
@@ -88,6 +103,7 @@ export function friendlyError(error: unknown, action: 'signup' | 'login'): strin
   }
   const fields = (error.response?.['data'] ?? {}) as Record<string, { code?: string } | undefined>;
   if (fields['username']?.code === 'validation_not_unique') return 'Ese nombre de usuario ya está cogido. Prueba con otro.';
+  if (fields['name']) return 'Escribe el nombre de la persona que va a estudiar.';
   if (fields['username']) return `El nombre de usuario tiene que tener entre ${MIN_USERNAME} y ${MAX_USERNAME} letras o números.`;
   if (fields['password']) return `La contraseña tiene que tener al menos ${MIN_PASSWORD} caracteres.`;
   if (fields['invite']?.code === 'validation_not_unique') return 'Esta invitación ya se ha usado. Pide otra.';
@@ -105,11 +121,24 @@ function client(): PocketBase {
 }
 
 /** Crea la cuenta con una invitación (cada código vale una vez) y entra. */
-export async function signUp(invite: string, username: string, password: string): Promise<Account | null> {
+export interface SignUp {
+  invite: string;
+  name: string;
+  username: string;
+  password: string;
+}
+
+export async function signUp({ invite, name, username, password }: SignUp): Promise<Account | null> {
   const users = client().collection(USERS);
-  const name = cleanUsername(username);
-  await users.create({ username: name, password, passwordConfirm: password, invite: cleanInviteCode(invite) });
-  await users.authWithPassword(name, password);
+  const user = cleanUsername(username);
+  await users.create({
+    name: name.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME),
+    username: user,
+    password,
+    passwordConfirm: password,
+    invite: cleanInviteCode(invite),
+  });
+  await users.authWithPassword(user, password);
   return currentAccount();
 }
 
