@@ -1,6 +1,6 @@
 import { ClientResponseError } from 'pocketbase';
 import { describe, expect, it } from 'vitest';
-import { accountsEnabled, cleanIdentity, cleanInviteCode, cleanUsername, friendlyError, inviteFromHash } from './account';
+import { accountsEnabled, cleanIdentity, cleanInviteCode, cleanUsername, friendlyError, inviteFromHash, suggestUsername } from './account';
 
 const fail = (status: number, data: Record<string, unknown> = {}) =>
   new ClientResponseError({ status, response: { code: status, message: 'x', data } });
@@ -23,6 +23,8 @@ describe('cuentas', () => {
     expect(cleanUsername('  Ana García ')).toBe('ana.garcia');
     expect(cleanUsername('Íñigo_2015!')).toBe('inigo_2015');
     expect(cleanIdentity(' Ana García')).toBe('ana.garcia');
+    expect(suggestUsername('  Ana García López ')).toBe('ana.garcia');
+    expect(suggestUsername('Íñigo')).toBe('inigo');
     expect(cleanIdentity('  Mama@Ejemplo.ES ')).toBe('mama@ejemplo.es');
   });
 
@@ -34,6 +36,9 @@ describe('cuentas', () => {
     expect(friendlyError(fail(400, { invite: { code: 'validation_not_unique' } }), 'signup')).toMatch(/ya se ha usado/);
     expect(friendlyError(fail(400, { password: { code: 'validation_length_out_of_range' } }), 'signup')).toMatch(/8 caracteres/);
     expect(friendlyError(fail(403), 'signup')).toMatch(/invitación no es válido/);
+    expect(friendlyError(fail(400), 'signup')).toMatch(/invitación no es válido/);
+    expect(friendlyError(fail(400, { name: { code: 'validation_required' } }), 'signup')).toMatch(/nombre de la persona/);
+    expect(friendlyError(fail(400, { avatar: { code: 'validation_required' } }), 'signup')).toMatch(/pide el campo «avatar»/);
     expect(friendlyError(new Error('x'), 'signup')).toMatch(/Algo ha fallado/);
   });
 });

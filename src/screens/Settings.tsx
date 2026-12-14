@@ -95,6 +95,7 @@ export function Settings({ store, onChange, onResetUnit, onResetAll, onBack }: P
             <span>
               <span className="muted small">Has entrado como </span>
               <strong>{account.username}</strong>
+              {account.name && <span className="muted small"> ({account.name})</span>}
             </span>
             <button type="button" className="btn btn-secondary" onClick={logOut}>
               Cerrar sesión

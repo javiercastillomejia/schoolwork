@@ -50,7 +50,9 @@ else {
 // 2. Usuarios: alta solo con invitación.
 const users = await pb.collections.getOne('users');
 const has = (name) => users.fields.some((f) => f.name === name);
+// La app envía name, username, password e invite: el correo no puede ser obligatorio.
 const fields = users.fields.map((f) => (f.name === 'email' ? { ...f, required: false } : f));
+if (!has('name')) fields.push({ name: 'name', type: 'text', max: 24 });
 if (!has('username')) fields.push({ name: 'username', type: 'text', required: true, min: 3, max: 30, pattern: '^[a-z0-9._-]+$' });
 if (!has('invite')) fields.push({ name: 'invite', type: 'text', max: 40, pattern: '^[a-z0-9]*$' });
 const indexes = [...users.indexes];

@@ -57,7 +57,7 @@ El progreso que hubiera en la app antigua (`zunoagency.github.io/Irregular-verbs
 
 Si se configura un servidor [PocketBase](https://pocketbase.io), Schoolwork pide una cuenta antes de nada y **solo se puede crear con una invitación** (cada código vale para una cuenta). Sin servidor configurado, la app va como antes, sin cuentas (así funciona también `npm run dev`).
 
-- **Crear la cuenta**: con el enlace de invitación (`…/schoolwork/#/alta/<código>`) el código ya viene puesto; si no, se escribe a mano en «Tengo una invitación». Se elige un **nombre de usuario** y una contraseña: no hace falta correo, porque los niños no suelen tenerlo (el nombre se guarda en minúsculas y sin tildes, «Ana García» → `ana.garcia`).
+- **Crear la cuenta**: con el enlace de invitación (`…/schoolwork/#/alta/<código>`) el código ya viene puesto; si no, se escribe a mano en «Tengo una invitación». Se escribe el **nombre** de la persona (es como la llama la app y la mascota; al entrar en otro dispositivo se pone solo) y se elige un **nombre de usuario** y una contraseña: no hace falta correo, porque los niños no suelen tenerlo (el nombre se guarda en minúsculas y sin tildes, «Ana García» → `ana.garcia`).
 - **Entrar** en otro dispositivo: «Ya tengo cuenta», con el usuario (o el correo, si la cuenta lo tiene). La sesión dura 30 días y se renueva sola cada vez que se abre la app con conexión; sin conexión se sigue entrando.
 - **Quitar el acceso**: borrar el usuario en el panel de PocketBase. La próxima vez que abra la app con conexión, vuelve a la pantalla de entrar.
 - **Cerrar sesión**: en Ajustes. El progreso sigue guardado en el dispositivo (todavía no se sincroniza entre dispositivos).
