@@ -1,7 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import { Icon } from '../components/Icon';
 import { MascotSays } from '../components/Mascot';
-import { cleanInviteCode, friendlyError, logIn, MIN_PASSWORD, signUp, type Account } from '../lib/account';
+import {
+  cleanInviteCode,
+  cleanUsername,
+  friendlyError,
+  logIn,
+  MAX_USERNAME,
+  MIN_PASSWORD,
+  MIN_USERNAME,
+  signUp,
+  type Account,
+} from '../lib/account';
 import type { MascotInfo } from '../mascots/types';
 
 interface Props {
@@ -19,14 +29,16 @@ type Mode = 'signup' | 'login';
 export function Access({ mascot, invite, notice, onDone }: Props) {
   const [mode, setMode] = useState<Mode>(invite ? 'signup' : 'login');
   const [code, setCode] = useState(invite ?? '');
-  const [email, setEmail] = useState('');
+  const [user, setUser] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const signingUp = mode === 'signup';
-  const ready =
-    email.includes('@') && password.length >= (signingUp ? MIN_PASSWORD : 1) && (!signingUp || cleanInviteCode(code) !== '');
+  const username = cleanUsername(user);
+  const ready = signingUp
+    ? cleanInviteCode(code) !== '' && username.length >= MIN_USERNAME && password.length >= MIN_PASSWORD
+    : user.trim() !== '' && password !== '';
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -34,7 +46,7 @@ export function Access({ mascot, invite, notice, onDone }: Props) {
     setBusy(true);
     setError(null);
     try {
-      onDone(signingUp ? await signUp(code, email, password) : await logIn(email, password));
+      onDone(signingUp ? await signUp(code, user, password) : await logIn(user, password));
     } catch (err) {
       setError(friendlyError(err, mode));
       setBusy(false);
@@ -57,8 +69,8 @@ export function Access({ mascot, invite, notice, onDone }: Props) {
         <h1 className="title">{signingUp ? 'Crear la cuenta' : 'Entrar'}</h1>
         <p className="muted">
           {signingUp
-            ? 'Schoolwork es solo para invitados. Pon el código de tu invitación y elige un correo y una contraseña.'
-            : 'Entra con el correo y la contraseña de tu cuenta.'}
+            ? 'Schoolwork es solo para invitados. Pon el código de tu invitación y elige tu nombre de usuario y una contraseña.'
+            : 'Entra con tu nombre de usuario y tu contraseña.'}
         </p>
       </header>
 
@@ -109,20 +121,26 @@ export function Access({ mascot, invite, notice, onDone }: Props) {
         )}
 
         <div className="field">
-          <label className="field-label" htmlFor="email">
-            Correo
+          <label className="field-label" htmlFor="username">
+            Nombre de usuario
           </label>
           <input
-            id="email"
+            id="username"
             className="text-input"
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            autoComplete={signingUp ? 'email' : 'username'}
+            value={user}
+            onChange={(event) => setUser(event.target.value)}
+            placeholder={signingUp ? 'Por ejemplo, ana.garcia' : undefined}
+            autoComplete="username"
             autoCapitalize="none"
+            autoCorrect="off"
             spellCheck={false}
-            inputMode="email"
+            maxLength={signingUp ? MAX_USERNAME : 80}
           />
+          {signingUp && user.trim() !== '' && username !== user.trim() && (
+            <p className="muted small">
+              Se guardará como <strong>{username || '…'}</strong>
+            </p>
+          )}
         </div>
 
         <div className="field">
@@ -151,8 +169,8 @@ export function Access({ mascot, invite, notice, onDone }: Props) {
         </button>
         <p className="fine-print">
           {signingUp
-            ? 'Mejor con el correo de una persona adulta de la familia.'
-            : '¿No te acuerdas de la contraseña? Pídesela a quien te invitó.'}
+            ? 'Apunta el usuario y la contraseña: hacen falta para entrar desde otro dispositivo.'
+            : '¿No te acuerdas? Pide a quien te invitó que te ponga una contraseña nueva.'}
         </p>
       </form>
     </main>

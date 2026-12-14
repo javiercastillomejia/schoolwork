@@ -94,7 +94,7 @@ export function Settings({ store, onChange, onResetUnit, onResetAll, onBack }: P
           <div className="account-row">
             <span>
               <span className="muted small">Has entrado como </span>
-              <strong>{account.email}</strong>
+              <strong>{account.username}</strong>
             </span>
             <button type="button" className="btn btn-secondary" onClick={logOut}>
               Cerrar sesión

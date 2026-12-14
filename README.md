@@ -56,11 +56,11 @@ El progreso que hubiera en la app antigua (`zunoagency.github.io/Irregular-verbs
 
 Si se configura un servidor [PocketBase](https://pocketbase.io), Schoolwork pide una cuenta antes de nada y **solo se puede crear con una invitación** (cada código vale para una cuenta). Sin servidor configurado, la app va como antes, sin cuentas (así funciona también `npm run dev`).
 
-- **Crear la cuenta**: con el enlace de invitación (`…/schoolwork/#/alta/<código>`) el código ya viene puesto; si no, se escribe a mano en «Tengo una invitación». Se elige correo y contraseña (mejor de una persona adulta de la familia).
-- **Entrar** en otro dispositivo: «Ya tengo cuenta». La sesión dura 30 días y se renueva sola cada vez que se abre la app con conexión; sin conexión se sigue entrando.
+- **Crear la cuenta**: con el enlace de invitación (`…/schoolwork/#/alta/<código>`) el código ya viene puesto; si no, se escribe a mano en «Tengo una invitación». Se elige un **nombre de usuario** y una contraseña: no hace falta correo, porque los niños no suelen tenerlo (el nombre se guarda en minúsculas y sin tildes, «Ana García» → `ana.garcia`).
+- **Entrar** en otro dispositivo: «Ya tengo cuenta», con el usuario (o el correo, si la cuenta lo tiene). La sesión dura 30 días y se renueva sola cada vez que se abre la app con conexión; sin conexión se sigue entrando.
 - **Quitar el acceso**: borrar el usuario en el panel de PocketBase. La próxima vez que abra la app con conexión, vuelve a la pantalla de entrar.
 - **Cerrar sesión**: en Ajustes. El progreso sigue guardado en el dispositivo (todavía no se sincroniza entre dispositivos).
-- Si alguien olvida la contraseña, se le pone una nueva desde el panel (no hay correo de recuperación porque PocketBase no tiene configurado el envío).
+- Si alguien olvida la contraseña, se le pone una nueva desde el panel (colección `users` → el usuario → *Change password*). También se pueden crear cuentas a mano ahí: basta con `username` y contraseña; el correo es opcional.
 
 ### Ponerlo en marcha (PocketBase en Coolify)
 
@@ -78,7 +78,7 @@ Si se configura un servidor [PocketBase](https://pocketbase.io), Schoolwork pide
    O desde el panel: colección `invites` → «New record» (el código se genera solo; la nota es para acordarte de a quién se la diste).
 6. Programa copias de seguridad de PocketBase (en Coolify o en *Settings → Backups* del panel).
 
-Las reglas que deja `pocketbase-setup.mjs`: nadie puede ver ni crear invitaciones salvo el administrador; una cuenta solo se crea con un código que exista y que no se haya usado; cada usuario solo ve su propia cuenta y no puede cambiarse el código; solo correo y contraseña (sin Google ni similares).
+Las reglas que deja `pocketbase-setup.mjs`: nadie puede ver ni crear invitaciones salvo el administrador; una cuenta solo se crea con un código que exista y que no se haya usado; cada usuario solo ve su propia cuenta y no puede cambiarse el código; se entra con nombre de usuario (o correo, si lo tiene) y contraseña, sin Google ni similares.
 
 ## Estructura
 
