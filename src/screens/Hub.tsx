@@ -6,7 +6,7 @@ import { currentStreak } from '../core/stats';
 import { plural } from '../lib/text';
 import { recentUnits, type Store } from '../storage/store';
 import { allStudyDays, SUBJECTS } from '../subjects';
-import { allStatuses, todayPicks } from '../subjects/status';
+import { allStatuses } from '../subjects/status';
 
 interface Props {
   store: Store;
@@ -16,9 +16,9 @@ interface Props {
 }
 
 /**
- * Inicio, de arriba abajo: «Seguir donde lo dejé» (la última unidad abierta),
- * «Hoy toca» (lo que queda del reto de hoy) y las asignaturas como tarjetas
- * grandes de colores; sus unidades están dentro de cada una.
+ * Inicio, de arriba abajo: «Seguir donde lo dejé» (la última unidad abierta)
+ * y las asignaturas como tarjetas grandes de colores; sus unidades están
+ * dentro de cada una.
  */
 export function Hub({ store, onOpen, onSubject, onSettings }: Props) {
   const { settings } = store;
@@ -28,12 +28,7 @@ export function Hub({ store, onOpen, onSubject, onSettings }: Props) {
   const statuses = allStatuses(store, today);
   const recent = recentUnits(store);
   const last = recent.map((key) => statuses.find((s) => s.key === key)).find((s) => s !== undefined);
-  const picks = todayPicks(
-    statuses.filter((s) => s !== last),
-    recent,
-  );
   const anyStarted = statuses.some((s) => s.started);
-  const allDone = anyStarted && picks.length === 0 && (last?.pending ?? 0) === 0;
 
   return (
     <main className="screen hub">
@@ -81,40 +76,6 @@ export function Hub({ store, onOpen, onSubject, onSettings }: Props) {
             </span>
           </button>
         </section>
-      )}
-
-      {picks.length > 0 && (
-        <section aria-labelledby="hub-today">
-          <h2 id="hub-today" className="hub-section">
-            Hoy toca
-          </h2>
-          <ul className="today-list">
-            {picks.map((s) => (
-              <li key={s.key}>
-                <button type="button" className={`today-row subject-${s.subject.theme}`} onClick={() => onOpen(s.subject.id, s.unit.id)}>
-                  <span className="today-icon" aria-hidden="true">
-                    {s.subject.icon}
-                  </span>
-                  <span className="today-text">
-                    <span className="today-title" lang={s.unit.lang}>
-                      {s.unit.title}
-                    </span>
-                    <span className="today-detail">
-                      {s.subject.name} · {plural(s.pending ?? 0, s.word[0], s.word[1])}
-                    </span>
-                  </span>
-                  <Icon name="arrowRight" size={20} strokeWidth={3} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {allDone && (
-        <p className="today-done">
-          <Icon name="check" size={18} strokeWidth={3.5} /> ¡Retos de hoy cumplidos! Si te apetece, elige otra cosa.
-        </p>
       )}
 
       <section aria-labelledby="hub-subjects">

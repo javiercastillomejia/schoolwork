@@ -47,18 +47,3 @@ export function allStatuses(store: Store, today: number): UnitStatus[] {
   return SUBJECTS.flatMap((subject) => subject.units.map((unit) => unitStatus(store, subject, unit, today)));
 }
 
-/**
- * «Hoy toca»: las unidades empezadas a las que les queda reto de hoy, primero
- * las abiertas hace menos. Las que nunca se han abierto no salen: para eso
- * están las asignaturas.
- */
-export function todayPicks(statuses: UnitStatus[], recent: string[], max = 3): UnitStatus[] {
-  const rank = (s: UnitStatus) => {
-    const i = recent.indexOf(s.key);
-    return i === -1 ? recent.length : i;
-  };
-  return statuses
-    .filter((s) => s.started && s.pending !== null && s.pending > 0)
-    .sort((a, b) => rank(a) - rank(b))
-    .slice(0, max);
-}
