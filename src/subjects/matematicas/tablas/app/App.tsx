@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { cardOf, dayNumber, type CardState } from '../../../../core/srs';
 import { shuffle } from '../../../../lib/random';
 import { canSpeak, speak } from '../../../../lib/speech';
@@ -148,7 +148,6 @@ export default function TablasApp({ name, onExit }: CustomUnitProps) {
   const [reveal, setReveal] = useState<Reveal>(null);
   const [mood, setMood] = useState<MascotMood>('normal');
   const [miniFlipped, setMiniFlipped] = useState<Set<string>>(new Set());
-  const advance = useRef<number | null>(null);
 
   const mode = progress.prefs.mode;
   const today = dayNumber();
@@ -157,13 +156,6 @@ export default function TablasApp({ name, onExit }: CustomUnitProps) {
   useEffect(() => {
     setSaveFailed(!saveProgress(progress));
   }, [progress]);
-
-  useEffect(
-    () => () => {
-      if (advance.current !== null) window.clearTimeout(advance.current);
-    },
-    [],
-  );
 
   const plan = useMemo(() => todayPlan(progress.facts, today), [progress.facts, today]);
   const trouble = useMemo(() => troubleFacts(progress.facts), [progress.facts]);
@@ -224,8 +216,6 @@ export default function TablasApp({ name, onExit }: CustomUnitProps) {
   );
 
   const next = useCallback(() => {
-    if (advance.current !== null) window.clearTimeout(advance.current);
-    advance.current = null;
     if (!run) return;
     setTyped('');
     setReveal(null);
@@ -239,17 +229,6 @@ export default function TablasApp({ name, onExit }: CustomUnitProps) {
     // Se espera a que la tarjeta vuelva a estar boca arriba antes de cambiarla.
     window.setTimeout(() => setRun((r) => (r ? { ...r, index: r.index + 1 } : r)), 180);
   }, [run]);
-
-  // Al acertar escribiendo, pasa sola a la siguiente.
-  useEffect(() => {
-    if (reveal?.correct && mode === 'type') {
-      advance.current = window.setTimeout(next, 1500);
-      return () => {
-        if (advance.current !== null) window.clearTimeout(advance.current);
-      };
-    }
-    return undefined;
-  }, [reveal, mode, next]);
 
   const submit = useCallback(() => {
     if (!item || reveal || typed === '') return;
