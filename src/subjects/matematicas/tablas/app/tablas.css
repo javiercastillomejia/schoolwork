@@ -1,0 +1,694 @@
+/* ---------- Tablas de multiplicar (Matemáticas) ----------
+ * Todo va dentro de .tablas-app para no mezclarse con el resto.
+ * Colores del mar de Lola, la foca.
+ */
+
+.tablas-app {
+  --tb-bg: #e2f3fa;
+  --tb-ink: #13303d;
+  --tb-muted: #4b6977;
+  --tb-card: #ffffff;
+  --tb-edge: #c1e1ee;
+  --tb-primary: #0a7fa6;
+  --tb-primary-deep: #06617f;
+  --tb-ok: #1e9e62;
+  --tb-ok-soft: #ddf6e9;
+  --tb-oops: #d9650b;
+  --tb-oops-soft: #ffebd6;
+  --tb-new: #eef3f6;
+  --tb-learning: #bfe6f5;
+  --tb-good: #4db6dc;
+  --tb-master: #1e9e62;
+  color-scheme: light;
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  background: radial-gradient(circle at 15% 0%, #f4fbfe 0, var(--tb-bg) 55%);
+  color: var(--tb-ink);
+  font-family: var(--font-body);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+}
+
+.tablas-app button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.tb-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 720px;
+  margin: 0 auto 8px;
+  min-height: 44px;
+}
+
+.tb-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.3rem;
+}
+
+.tb-spacer {
+  flex: 1;
+}
+
+.tb-btn {
+  height: 40px;
+  min-width: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--tb-card);
+  box-shadow: 0 2px 0 var(--tb-edge);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.tb-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--tb-card);
+  font-weight: 800;
+}
+
+.tb-seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--tb-card);
+  box-shadow: 0 2px 0 var(--tb-edge);
+}
+
+.tb-seg button {
+  white-space: nowrap;
+  border: 0;
+  background: none;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.tb-seg button.is-on {
+  background: var(--tb-primary);
+  color: #fff;
+}
+
+.tb-page,
+.tb-run,
+.tb-done {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tb-run {
+  max-width: 460px;
+  align-items: stretch;
+}
+
+.tb-muted {
+  margin: 0;
+  color: var(--tb-muted);
+  font-size: 0.92rem;
+}
+
+.tb-warn {
+  color: var(--tb-oops);
+  font-weight: 700;
+}
+
+/* Lola y su bocadillo */
+.tb-lola {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tb-lola .mascot {
+  flex: none;
+}
+
+.tb-bubble {
+  margin: 0;
+  position: relative;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--tb-card);
+  box-shadow: 0 2px 0 var(--tb-edge);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* Botones grandes */
+.tb-cta,
+.tb-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tb-main,
+.tb-ghost {
+  flex: 1 1 auto;
+  min-height: 52px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 16px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tb-main {
+  background: var(--tb-primary);
+  color: #fff !important;
+  box-shadow: 0 4px 0 var(--tb-primary-deep);
+}
+
+.tb-main:active,
+.tb-ghost:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.tb-main.is-big {
+  flex-basis: 100%;
+  min-height: 64px;
+  font-size: 1.35rem;
+}
+
+.tb-main small {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+.tb-main.is-ok {
+  background: var(--tb-ok);
+  box-shadow: 0 4px 0 #12754a;
+}
+
+.tb-main.is-oops {
+  background: var(--tb-oops);
+  box-shadow: 0 4px 0 #a94f00;
+}
+
+.tb-ghost {
+  background: var(--tb-card);
+  box-shadow: 0 4px 0 var(--tb-edge);
+}
+
+/* ---------- Mapa 10 × 10 ---------- */
+
+.tb-map-box {
+  padding: 12px 10px;
+  border-radius: 20px;
+  background: var(--tb-card);
+  box-shadow: 0 3px 0 var(--tb-edge);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tb-map-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tb-map-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+}
+
+.tb-map {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.tb-row {
+  display: contents;
+}
+
+.tb-corner,
+.tb-head {
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: var(--tb-muted);
+  font-size: 0.85rem;
+  aspect-ratio: 1;
+}
+
+.tb-head.is-row {
+  border: 0;
+  border-radius: 8px;
+  background: var(--tb-primary);
+  color: #fff !important;
+  font-size: 0.95rem;
+}
+
+.tb-cell {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 7px;
+  font-size: clamp(0.6rem, 2.9vw, 0.95rem);
+  min-width: 0;
+  font-weight: 800;
+  padding: 0;
+}
+
+.lv-new {
+  background: var(--tb-new);
+  color: #8aa1ad !important;
+}
+.lv-oops {
+  background: var(--tb-oops);
+  color: #fff !important;
+}
+.lv-learning {
+  background: var(--tb-learning);
+}
+.lv-good {
+  background: var(--tb-good);
+  color: #fff !important;
+}
+.lv-master {
+  background: var(--tb-master);
+  color: #fff !important;
+}
+
+.tb-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 0.85rem;
+  color: var(--tb-muted);
+}
+
+.tb-legend i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  vertical-align: -2px;
+}
+
+/* ---------- La tarjeta que gira ---------- */
+
+.tb-progress {
+  max-width: 460px;
+  margin: 0 auto 10px;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--tb-card);
+  overflow: hidden;
+}
+
+.tb-progress span {
+  display: block;
+  height: 100%;
+  background: var(--tb-primary);
+  transition: width 0.3s;
+}
+
+.tb-card {
+  perspective: 1200px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tb-card-inner,
+.tb-mini-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1.2);
+}
+
+/* Las dos caras, una encima de otra: la tarjeta mide lo que la más alta. */
+.tb-card-inner {
+  display: grid;
+}
+
+.tb-card .tb-face {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 1;
+  min-height: 280px;
+}
+
+.tb-card.is-flipped .tb-card-inner,
+.tb-mini.is-flipped .tb-mini-inner {
+  transform: rotateY(180deg);
+}
+
+.tb-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 24px;
+  background: var(--tb-card);
+  box-shadow: 0 5px 0 var(--tb-edge);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+}
+
+.tb-front {
+  background: linear-gradient(160deg, #ffffff 0, #f1faff 100%);
+}
+
+.tb-back {
+  transform: rotateY(180deg);
+}
+
+.tb-card.is-ok .tb-back {
+  box-shadow: 0 0 0 4px var(--tb-ok), 0 5px 0 4px var(--tb-ok);
+}
+
+.tb-card.is-oops .tb-back {
+  box-shadow: 0 0 0 4px var(--tb-oops), 0 5px 0 4px var(--tb-oops);
+}
+
+.tb-tag {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--tb-bg);
+  color: var(--tb-primary-deep);
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.tb-tap {
+  position: absolute;
+  bottom: 12px;
+  color: var(--tb-muted);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.tb-q {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.6rem, 13vw, 3.6rem);
+  white-space: nowrap;
+}
+
+.tb-slot {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 0.15em;
+  border-bottom: 5px solid var(--tb-primary);
+  color: var(--tb-muted);
+  text-align: center;
+}
+
+.tb-slot.is-filled {
+  color: var(--tb-primary-deep);
+}
+
+.tb-answer {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2.2rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tb-answer b {
+  color: var(--tb-primary-deep);
+}
+
+.tb-card.is-ok .tb-answer b {
+  color: var(--tb-ok);
+}
+
+.tb-speak {
+  border: 0;
+  background: var(--tb-bg);
+  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.tb-given {
+  margin: -6px 0 0;
+  color: var(--tb-oops);
+  font-weight: 800;
+}
+
+.tb-dots {
+  display: grid;
+  gap: 3px;
+  max-width: 100%;
+}
+
+.tb-dot {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ff9f43;
+}
+
+.tb-dot.is-alt {
+  background: #4db6dc;
+}
+
+.tb-hint {
+  width: 100%;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.tb-hint p {
+  margin: 4px 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #f1f8fb;
+}
+
+.tb-actions {
+  min-height: 60px;
+}
+
+.tb-actions > .tb-main {
+  width: 100%;
+}
+
+.tb-judge {
+  display: flex;
+  gap: 10px;
+}
+
+/* Teclado de números */
+.tb-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.tb-keypad button {
+  height: 56px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--tb-card);
+  box-shadow: 0 3px 0 var(--tb-edge);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+}
+
+.tb-keypad button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.tb-keypad .is-soft {
+  background: #f1f8fb;
+}
+
+.tb-keypad .is-ok {
+  background: var(--tb-ok);
+  color: #fff !important;
+  box-shadow: 0 3px 0 #12754a;
+}
+
+.tb-keypad .is-ok:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ---------- Una tabla, en mini tarjetas ---------- */
+
+.tb-trick {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--tb-card);
+  box-shadow: 0 3px 0 var(--tb-edge);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.tb-minis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.tb-mini {
+  border: 0;
+  padding: 0;
+  background: none;
+  perspective: 800px;
+  height: 78px;
+  min-height: 78px;
+}
+
+.tb-mini .tb-face {
+  border-radius: 16px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  padding: 6px;
+  border-bottom: 6px solid var(--tb-new);
+}
+
+.tb-mini .tb-back {
+  font-size: 2rem;
+  color: var(--tb-primary-deep);
+}
+
+.tb-mini.lv-oops .tb-face {
+  border-bottom-color: var(--tb-oops);
+}
+.tb-mini.lv-learning .tb-face {
+  border-bottom-color: var(--tb-learning);
+}
+.tb-mini.lv-good .tb-face {
+  border-bottom-color: var(--tb-good);
+}
+.tb-mini.lv-master .tb-face {
+  border-bottom-color: var(--tb-master);
+}
+
+/* Las mini tarjetas toman el color de su nivel solo en el borde. */
+.tb-mini.lv-new,
+.tb-mini.lv-oops,
+.tb-mini.lv-learning,
+.tb-mini.lv-good,
+.tb-mini.lv-master {
+  background: none;
+  color: var(--tb-ink) !important;
+}
+
+/* ---------- Trucos y final ---------- */
+
+.tb-tip {
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--tb-card);
+  box-shadow: 0 3px 0 var(--tb-edge);
+}
+
+.tb-tip h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+.tb-tip p,
+.tb-tip ul {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.tb-tip ul {
+  padding-left: 18px;
+}
+
+.tb-done {
+  align-items: center;
+  text-align: center;
+  max-width: 520px;
+}
+
+.tb-done h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+}
+
+.tb-big {
+  margin: 0;
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+
+.tb-missed {
+  width: 100%;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--tb-oops-soft);
+}
+
+.tb-missed p {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.tb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.tb-chip {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #fff;
+  font-weight: 800;
+}
+
+.tb-done .tb-done-actions {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-card-inner,
+  .tb-mini-inner {
+    transition: none;
+  }
+}

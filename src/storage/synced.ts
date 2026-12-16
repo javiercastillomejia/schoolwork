@@ -1,4 +1,5 @@
 import * as carillon from '../subjects/musica/carillon/app/progress';
+import * as tablas from '../subjects/matematicas/tablas/app/progress';
 import * as verbs from '../subjects/english/irregular-verbs/app/storage/progress';
 import * as main from './store';
 
@@ -22,6 +23,7 @@ export const SYNCED: Synced[] = [
   entry(main.STORAGE_KEY, main.parseStore, main.mergeStores),
   entry(verbs.STORAGE_KEY, verbs.parseProgress, verbs.mergeProgress),
   entry(carillon.STORAGE_KEY, carillon.parseProgress, carillon.mergeProgress),
+  entry(tablas.STORAGE_KEY, tablas.parseProgress, tablas.mergeProgress),
 ];
 
 /** Lo que se guarda en la cuenta (el campo `data` de la colección `progress`). */

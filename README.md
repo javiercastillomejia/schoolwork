@@ -12,7 +12,7 @@ Publicada en **https://javiercastillomejia.github.io/schoolwork/**
 | English | 🦎 **Baco, el camaleón** (cambia de color igual que los verbos irregulares cambian de forma; una estrella por cada acierto a la primera) | *Irregular verbs*: los 74 verbos de la hoja de clase en 11 semanas (la app de verbos que se hizo primero, ahora dentro de Schoolwork) |
 | Social Science (Ciencias Sociales) | 🦘 **Tula, la canguro** (salta de un lado a otro del mapa de España; clava una chincheta por cada acierto a la primera) | *Mapa de España*: las 50 provincias, las 17 comunidades autónomas (y Ceuta y Melilla) y sus capitales, en 10 temas, con mapa interactivo y un examen solo de comunidades y capitales |
 | Música | 🐤 **Trino, el canario** (amarillo como la caja del carillón; canta las notas mientras se toca) | *Carillón*: un xilófono de 25 barras con los colores del carillón de clase, para tocar libre o practicar **Jingle Bells** (estrofa y estribillo, como la ficha) |
-| Matemáticas (4º de Primaria, Anaya) | 🦭 **Lola, la foca** (gana un pez por cada acierto a la primera; lleva una pelota partida en cuartos) | Unidad 3 · *Las fracciones*: 7 apartados del temario, la hoja de repaso del cole (26 ejercicios) y 16 palabras |
+| Matemáticas (4º de Primaria, Anaya) | 🦭 **Lola, la foca** (gana un pez por cada acierto a la primera; lleva una pelota partida en cuartos) | Unidad 3 · *Las fracciones*: 7 apartados del temario, la hoja de repaso del cole (26 ejercicios) y 16 palabras; *Las tablas de multiplicar* (del 1 al 10) con tarjetas que se giran |
 
 ## Cómo funciona
 
@@ -40,6 +40,16 @@ El progreso se guarda en el navegador del dispositivo (localStorage). Se puede b
 ### English · Irregular verbs
 
 Es la app de verbos irregulares tal cual (Baco, semanas, presentar cada verbo, elegir y escribir con corrección de erratas, «Mis verbos», repaso a su aire y examen en tabla como la hoja), metida como unidad con **app propia**: se abre a pantalla completa con sus colores. El nombre y la edad los pone Schoolwork (se cambian en los ajustes generales) y la racha es común a todas las asignaturas. Su progreso se guarda aparte (`verbos-irregulares:v1`).
+
+### Matemáticas · Las tablas de multiplicar
+
+Otra unidad con app propia (`src/subjects/matematicas/tablas/app/`), para las tablas del 1 al 10 con **tarjetas que se giran**:
+
+- **Dos formas de responder** (botón de arriba): *Escribir* el resultado con un teclado de números (la tarjeta se gira sola y dice si está bien), o *Girar* la tarjeta después de pensarlo y decir «¡La sabía!» o «No la sabía».
+- **Detrás de la tarjeta**: el resultado, el dibujo de puntos (7 × 8 son 7 filas de 8), el **truco** con los números de esa operación (×8 es doblar tres veces: 7 → 14 → 28 → 56; ×9 es ×10 y quitar uno; ×6 es ×5 y uno más…), la otra forma (7 × 8 = 8 × 7), rimas para las rebeldes (5, 6, 7, 8: 56 = 7 × 8) y, en la del 9, el truco de los dedos.
+- **Reto de hoy**: primero las que se han fallado, luego los repasos que tocan y hasta 15 nuevas al día (las difíciles antes que las de ×1, ×2, ×5 y ×10). Cajas de Leitner como en el resto: la que se acierta la primera vez pasa directa a la caja 3 (las tablas ya se han estudiado mucho); la que se falla vuelve a salir 3 tarjetas después y otra vez mañana. A las que ya se saben a veces se les pregunta al revés: «7 × ? = 56».
+- **Las rebeldes**: practicar solo las que se fallan. **Mi mapa**: las 100 operaciones en una cuadrícula que se colorea (sin ver, se resiste, aprendiendo, me la sé, ¡dominada!). Tocando una fila se abre **esa tabla** en mini tarjetas para decirla en voz alta y girarlas, o practicarla salteada.
+- Lola, la foca, gana un pez por cada acierto a la primera, cuenta las seguidas y guarda el **récord**. **Trucos** reúne todos los trucos. Su progreso se guarda aparte (`tablas:v1`) y se sincroniza con la cuenta.
 
 ### Música · Carillón
 
