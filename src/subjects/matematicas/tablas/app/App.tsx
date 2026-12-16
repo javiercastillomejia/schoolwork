@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { cardOf, dayNumber, type CardState } from '../../../../core/srs';
 import { shuffle } from '../../../../lib/random';
 import { canSpeak, speak } from '../../../../lib/speech';
+import { Icon } from '../../../../components/Icon';
 import { Seal } from '../../../../mascots/Seal';
 import type { MascotMood } from '../../../../mascots/types';
 import type { CustomUnitProps } from '../../../types';
@@ -274,11 +275,10 @@ export default function TablasApp({ name, onExit }: CustomUnitProps) {
   const topBar = (title: string, onBack: () => void, extra?: ReactNode) => (
     <header className="tb-top">
       <button type="button" className="tb-btn" onClick={onBack} aria-label="Volver">
-        ←
+        <Icon name="back" strokeWidth={2.4} />
       </button>
       <h1 className="tb-title">{title}</h1>
-      <span className="tb-spacer" />
-      {extra}
+      {extra ?? <span className="tb-spacer" />}
     </header>
   );
 
@@ -531,7 +531,7 @@ export default function TablasApp({ name, onExit }: CustomUnitProps) {
           <div className="tb-cta">
             {plan.length > 0 ? (
               <button type="button" className="tb-main is-big" onClick={() => start('today', plan, 'Reto de hoy')}>
-                ▶ Reto de hoy <small>{plural(Math.min(plan.length, SESSION_MAX), 'tarjeta', 'tarjetas')}</small>
+                Reto de hoy <small>{plural(Math.min(plan.length, SESSION_MAX), 'tarjeta', 'tarjetas')}</small>
               </button>
             ) : (
               <button type="button" className="tb-main is-big" onClick={() => start('more', morePlan(progress.facts), '¡Quiero más!')}>

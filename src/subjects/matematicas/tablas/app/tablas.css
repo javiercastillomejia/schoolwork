@@ -39,34 +39,40 @@
 }
 
 .tb-top {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(44px, auto) minmax(0, 1fr) minmax(44px, auto);
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   max-width: 720px;
   margin: 0 auto 8px;
   min-height: 44px;
 }
 
+/* Como la cabecera del resto de la app: título centrado del mismo tamaño. */
 .tb-title {
   margin: 0;
+  min-width: 0;
+  text-align: center;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.3rem;
+  font-size: 1.35rem;
+  line-height: 1.15;
 }
 
 .tb-spacer {
-  flex: 1;
+  width: 44px;
 }
 
-.tb-btn {
-  height: 40px;
-  min-width: 40px;
+/* El mismo botón redondo de volver que en las demás pantallas. */
+.tablas-app .tb-btn {
+  width: 44px;
+  height: 44px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 50%;
   background: var(--tb-card);
-  box-shadow: 0 2px 0 var(--tb-edge);
-  font-size: 1.2rem;
-  font-weight: 800;
+  box-shadow: 0 3px 0 var(--tb-edge);
+  display: grid;
+  place-items: center;
 }
 
 .tb-pill {
@@ -156,8 +162,9 @@
   gap: 10px;
 }
 
-.tb-main,
-.tb-ghost {
+/* Con .tablas-app delante: si no, «.tablas-app button { font: inherit }» les quita la letra de los botones. */
+.tablas-app .tb-main,
+.tablas-app .tb-ghost {
   flex: 1 1 auto;
   min-height: 52px;
   padding: 10px 18px;
@@ -184,10 +191,12 @@
   box-shadow: none;
 }
 
-.tb-main.is-big {
+.tablas-app .tb-main.is-big {
   flex-basis: 100%;
-  min-height: 64px;
-  font-size: 1.35rem;
+  min-height: 62px;
+  border-radius: 20px;
+  font-size: 1.25rem;
+  box-shadow: 0 6px 0 var(--tb-primary-deep);
 }
 
 .tb-main small {

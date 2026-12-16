@@ -331,15 +331,29 @@ button {
   line-height: 1.2;
 }
 
+/*
+ * La misma cabecera en todas las pantallas: botón redondo a la izquierda
+ * (inicio o volver), título centrado y, a la derecha, ajustes, una acción o
+ * un hueco del mismo ancho para que el título quede en el centro.
+ */
 .topbar {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(44px, auto) minmax(0, 1fr) minmax(44px, auto);
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
 }
 
+.topbar > :nth-child(2) {
+  min-width: 0;
+  text-align: center;
+}
+
+.topbar .title {
+  font-size: 1.35rem;
+  line-height: 1.15;
+}
+
 .topbar-title {
-  flex: 1;
   min-width: 0;
 }
 
@@ -493,53 +507,48 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 16px;
-  border: 2px dashed var(--sun-deep);
+  border: 2px solid var(--sun-deep);
   border-radius: 999px;
   background: var(--sun-soft);
   color: var(--sun-text);
+  box-shadow: 0 3px 0 var(--sun-deep);
   font-weight: 800;
+}
+
+.hint-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--sun-deep);
 }
 
 .hint-ladder {
   align-self: center;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
   justify-content: center;
 }
 
-.hint-steps {
-  display: flex;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* Una bombilla por pista: apagada la que ya se ha usado. */
+.hint-bulbs {
+  display: inline-flex;
+  gap: 2px;
 }
 
-.hint-steps li {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  border: 2px dashed var(--sun-deep);
-  color: var(--sun-text);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.9rem;
+.hint-bulbs .is-used {
+  opacity: 0.3;
 }
 
-.hint-steps li.is-used {
-  border-style: solid;
-  border-color: var(--sun-deep);
-  background: var(--sun);
-  color: #24204a;
+.hint-left {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.8rem;
 }
 
 .hint-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-weight: 800;
   color: var(--sun-text);
 }
@@ -899,11 +908,42 @@ button {
   text-align: center;
 }
 
-.subject-card-icon {
-  position: absolute;
-  top: 10px;
-  left: 12px;
-  font-size: 1.5rem;
+/* Si sobra una asignatura sola en la última fila, ocupa las dos columnas en horizontal. */
+@media (max-width: 520px) {
+  .subject-grid > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .subject-grid > li:last-child:nth-child(odd) .subject-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: 16px;
+    row-gap: 2px;
+    justify-items: start;
+    padding: 12px 16px;
+    text-align: left;
+  }
+
+  .subject-grid > li:last-child:nth-child(odd) .ring {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+
+  .subject-grid > li:last-child:nth-child(odd) .subject-card-name {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .subject-grid > li:last-child:nth-child(odd) .subject-card-detail {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .subject-grid > li:last-child:nth-child(odd) .subject-card-due {
+    grid-column: 2;
+    grid-row: 4;
+  }
 }
 
 .subject-card-mascot {
@@ -2331,6 +2371,40 @@ button {
   box-shadow: 0 4px 0 var(--sun-deep);
   filter: none;
   animation: pop 0.6s ease-out;
+}
+
+/* ---------- Inicio: tarjeta de hoy (meta + racha) ---------- */
+
+.today-card {
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.today-card .goal {
+  display: flex;
+  padding: 0;
+}
+
+.today-card .week {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0 0;
+  border-top: 2px dashed var(--line);
+}
+
+.week.is-embedded .week-count {
+  font-size: 1rem;
+}
+
+.week.is-embedded .day-dot {
+  width: 34px;
+  height: 34px;
+  font-size: 0.8rem;
+}
+
+.week.is-embedded .day.is-done .day-dot {
+  color: #ffffff;
 }
 
 /* ---------- Inicio: racha de la semana ---------- */

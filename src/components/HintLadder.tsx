@@ -9,26 +9,39 @@ interface Props {
 }
 
 /**
- * Pistas por escalones: un peldaño por pista. Cada una quita otra opción
- * mala, así que se puede pedir ayuda poco a poco antes de rendirse.
+ * Pistas por escalones: cada una quita otra opción mala, así que se puede
+ * pedir ayuda poco a poco antes de rendirse. Una bombilla por pista dentro
+ * del mismo botón: encendida si aún se puede usar, apagada si ya se ha usado.
  */
 export function HintLadder({ used, total, onHint }: Props) {
+  const left = total - used;
+  const bulbs = (
+    <span className="hint-bulbs" aria-hidden="true">
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i} className={i < left ? '' : 'is-used'}>
+          <Icon name="bulb" size={16} strokeWidth={2.6} />
+        </span>
+      ))}
+    </span>
+  );
   return (
     <div className="hint-ladder">
-      <ol className="hint-steps" aria-label={`Pistas usadas: ${used} de ${total}`}>
-        {Array.from({ length: total }, (_, i) => (
-          <li key={i} className={i < used ? 'is-used' : ''} aria-hidden="true">
-            {i + 1}
-          </li>
-        ))}
-      </ol>
       {onHint ? (
-        <button type="button" className="hint-btn" onClick={onHint}>
-          <Icon name="bulb" size={20} strokeWidth={2.4} />
-          {used === 0 ? 'Pista: quitar una opción' : 'Otra pista: quitar otra'}
+        <button
+          type="button"
+          className="hint-btn"
+          onClick={onHint}
+          aria-label={`Pedir una pista: quita una opción mala. ${left === 1 ? 'Queda 1 pista' : `Quedan ${left} pistas`}.`}
+        >
+          {bulbs}
+          <span>{used === 0 ? 'Pista: quitar una mala' : 'Otra pista'}</span>
+          <span className="hint-left">{left === 1 ? 'queda 1' : `quedan ${left}`}</span>
         </button>
       ) : (
-        <p className="hint-done">¡Ya solo quedan dos! Tú puedes.</p>
+        <p className="hint-done">
+          {bulbs}
+          ¡Ya solo quedan dos! Tú puedes.
+        </p>
       )}
     </div>
   );
