@@ -6,6 +6,7 @@ export const english: Subject = {
   name: 'English',
   nameEs: 'Inglés',
   theme: 'violet',
+  icon: '🔤',
   mascot: {
     art: 'chameleon',
     name: 'Baco',

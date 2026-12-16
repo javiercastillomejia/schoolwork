@@ -46,6 +46,8 @@ export interface Store {
   studyDays: number[];
   /** Progreso por unidad: clave `<asignatura>/<unidad>`. */
   units: Record<string, UnitProgress | undefined>;
+  /** Cuándo se abrió por última vez cada unidad (hora en ms), para «Seguir donde lo dejé». */
+  recent: Record<string, number>;
 }
 
 export const STORAGE_KEY = 'schoolwork:v1';
@@ -61,6 +63,7 @@ export function emptyStore(): Store {
     settings: { name: '', age: null, autoSpeak: false },
     studyDays: [],
     units: {},
+    recent: {},
   };
 }
 
@@ -75,6 +78,23 @@ export function unitOf(store: Store, key: string): UnitProgress {
 /** Cambia el progreso de una unidad sin tocar el resto. */
 export function updateUnit(store: Store, key: string, change: (unit: UnitProgress) => UnitProgress): Store {
   return { ...store, units: { ...store.units, [key]: change(unitOf(store, key)) } };
+}
+
+/** Apunta que se acaba de abrir una unidad (si ya era la última, no cambia nada). */
+export function markOpened(store: Store, key: string, now = Date.now()): Store {
+  if (lastOpened(store) === key) return store;
+  return { ...store, recent: { ...store.recent, [key]: now } };
+}
+
+/** Las unidades abiertas, de la más reciente a la más antigua. */
+export function recentUnits(store: Store): string[] {
+  return Object.entries(store.recent)
+    .sort((a, b) => b[1] - a[1])
+    .map(([key]) => key);
+}
+
+export function lastOpened(store: Store): string | undefined {
+  return recentUnits(store)[0];
 }
 
 export function markStudied(store: Store, today: number): Store {
@@ -145,6 +165,13 @@ function cleanUnit(value: unknown): UnitProgress {
   };
 }
 
+function cleanRecent(value: unknown): Record<string, number> {
+  const recent: Record<string, number> = {};
+  if (!value || typeof value !== 'object') return recent;
+  for (const [key, at] of Object.entries(value)) if (isNumber(at)) recent[key] = at;
+  return recent;
+}
+
 /** Lee lo guardado; si falta o está estropeado, empieza de cero sin fallar. */
 export function parseStore(raw: string | null): Store {
   const fresh = emptyStore();
@@ -164,6 +191,7 @@ export function parseStore(raw: string | null): Store {
       },
       studyDays: Array.isArray(parsed.studyDays) ? parsed.studyDays.filter(isNumber) : [],
       units,
+      recent: cleanRecent(parsed.recent),
     };
   } catch {
     return fresh;
@@ -210,6 +238,7 @@ export function mergeStores(local: Store, remote: Store): Store {
     settings: { ...base, name: base.name || other.name, age: base.age ?? other.age },
     studyDays: unionDays(local.studyDays, remote.studyDays),
     units,
+    recent: maxByKey(local.recent, remote.recent),
   };
 }
 

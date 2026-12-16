@@ -750,10 +750,145 @@ button {
   box-shadow: 0 4px 0 var(--sun-deep);
 }
 
-.hub-lead {
+/* Títulos de las partes del inicio: «Seguir» y «Asignaturas». */
+.hub-section {
+  margin: 0 0 10px;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 1.35rem;
+  font-size: 1.3rem;
+}
+
+.continue-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--surface);
+  box-shadow: 0 6px 0 var(--subject-color);
+  outline: 3px solid var(--subject-color);
+  outline-offset: -3px;
+  text-align: left;
+}
+
+.continue-card:active,
+.subject-card:active {
+  transform: translateY(3px);
+}
+
+.continue-mascot {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  background: var(--subject-tile);
+  display: grid;
+  place-items: center;
+}
+
+.continue-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.continue-kicker {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--muted-2);
+}
+
+.continue-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 1.15;
+}
+
+.continue-go {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--subject-color);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+}
+
+.subject-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.subject-grid li {
+  display: flex;
+}
+
+.subject-card {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 10px 14px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--subject-tile);
+  box-shadow: 0 6px 0 var(--subject-color);
+  color: var(--text);
+  text-align: center;
+}
+
+.subject-card-icon {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  font-size: 1.5rem;
+}
+
+.subject-card-mascot {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+}
+
+.subject-card-name {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.1;
+  color: var(--subject-color);
+}
+
+.subject-card-detail {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted-2);
+  line-height: 1.2;
+}
+
+.subject-card-due {
+  margin-top: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 800;
 }
 
 .subject {

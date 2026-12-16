@@ -6,6 +6,7 @@ export const naturalScience: Subject = {
   name: 'Natural Science',
   nameEs: 'Ciencias de la Naturaleza',
   theme: 'nature',
+  icon: '🌱',
   mascot: {
     art: 'koala',
     name: 'Koa',

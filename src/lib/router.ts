@@ -8,13 +8,14 @@ import type { SessionRequest } from '../core/session';
 export type Route =
   | { name: 'hub' }
   | { name: 'settings' }
+  | { name: 'subject'; subject: string }
   | { name: 'unit'; subject: string; unit: string }
   | { name: 'topic'; subject: string; unit: string; topic: string }
   | { name: 'session'; subject: string; unit: string; request: SessionRequest }
   | { name: 'exam'; subject: string; unit: string; exam?: string }
   | { name: 'cards'; subject: string; unit: string };
 
-export type UnitRoute = Exclude<Route, { name: 'hub' } | { name: 'settings' }>;
+export type UnitRoute = Exclude<Route, { name: 'hub' } | { name: 'settings' } | { name: 'subject' }>;
 
 const SLUG = /^[a-z0-9-]+$/;
 
@@ -29,6 +30,8 @@ export function parseHash(hash: string): Route {
   // Enlace de invitación (#/alta/<código>): lo lee la pantalla de la cuenta; detrás está el inicio.
   if (parts[0] === 'alta') return { name: 'hub' };
   const [subject, unit, page, arg] = parts;
+  // Una asignatura sola (#/matematicas): la lista de sus unidades.
+  if (parts.length === 1 && subject && SLUG.test(subject)) return { name: 'subject', subject };
   if (!subject || !unit || !SLUG.test(subject) || !SLUG.test(unit)) return { name: 'hub' };
   const base = { subject, unit };
   switch (page) {
@@ -78,6 +81,8 @@ export function toHash(route: Route): string {
       return '#/';
     case 'settings':
       return '#/settings';
+    case 'subject':
+      return `#/${route.subject}`;
     default: {
       const base = `#/${route.subject}/${route.unit}`;
       if (route.name === 'unit') return base;
@@ -94,8 +99,10 @@ export function parentOf(route: Route): Route {
   switch (route.name) {
     case 'hub':
     case 'settings':
-    case 'unit':
+    case 'subject':
       return { name: 'hub' };
+    case 'unit':
+      return { name: 'subject', subject: route.subject };
     case 'session':
       if (route.request.kind === 'topic') {
         return { name: 'topic', subject: route.subject, unit: route.unit, topic: route.request.topicId };

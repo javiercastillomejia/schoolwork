@@ -6,6 +6,7 @@ export const socialScience: Subject = {
   name: 'Social Science',
   nameEs: 'Ciencias Sociales',
   theme: 'earth',
+  icon: '🗺️',
   mascot: {
     art: 'kangaroo',
     name: 'Tula',

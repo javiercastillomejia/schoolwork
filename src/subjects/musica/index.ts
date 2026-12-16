@@ -6,6 +6,7 @@ export const musica: Subject = {
   name: 'Música',
   nameEs: 'Carillón y canciones',
   theme: 'sunny',
+  icon: '🎵',
   mascot: {
     art: 'canary',
     name: 'Trino',

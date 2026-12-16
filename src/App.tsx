@@ -9,13 +9,14 @@ import { Exam } from './screens/Exam';
 import { Hub } from './screens/Hub';
 import { Session } from './screens/Session';
 import { Settings } from './screens/Settings';
+import { SubjectScreen } from './screens/SubjectScreen';
 import { TopicScreen } from './screens/TopicScreen';
 import type { UnitScreenProps } from './screens/types';
 import { UnitHome } from './screens/UnitHome';
 import { Welcome } from './screens/Welcome';
 import { markReset } from './storage/changes';
-import { cleanName, emptyStore, loadStore, needsProfile, saveStore, STORAGE_KEY, unitKey, unitOf, updateUnit, type Store } from './storage/store';
-import { allStudyDays, findUnit, SUBJECTS } from './subjects';
+import { cleanName, emptyStore, loadStore, markOpened, needsProfile, saveStore, STORAGE_KEY, unitKey, unitOf, updateUnit, type Store } from './storage/store';
+import { allStudyDays, findSubject, findUnit, SUBJECTS } from './subjects';
 import { isCustom } from './subjects/types';
 
 interface HistoryState {
@@ -82,6 +83,12 @@ export default function App() {
     setSaveFailed(!saveStore(store));
   }, [store]);
 
+  // La última unidad abierta sale en el inicio como «Seguir donde lo dejé».
+  const openedKey = 'unit' in route && findUnit(route.subject, route.unit) ? unitKey(route.subject, route.unit) : undefined;
+  useEffect(() => {
+    if (openedKey && !locked) setStore((s) => markOpened(s, openedKey));
+  }, [openedKey, locked]);
+
   // El botón "atrás" del móvil (o del navegador) vuelve a la pantalla anterior de la app.
   useEffect(() => {
     if (window.history.state === null) window.history.replaceState({ depth: 0 } satisfies HistoryState, '');
@@ -111,6 +118,14 @@ export default function App() {
   const update = useCallback((change: (s: Store) => Store) => setStore(change), []);
 
   const { settings } = store;
+  const hub = (
+    <Hub
+      store={store}
+      onOpen={(subject, unit) => go({ name: 'unit', subject, unit })}
+      onSubject={(subject) => go({ name: 'subject', subject })}
+      onSettings={() => go({ name: 'settings' })}
+    />
+  );
   let content;
   let fullScreen = false;
 
@@ -152,7 +167,20 @@ export default function App() {
       />
     );
   } else if (route.name === 'hub') {
-    content = <Hub store={store} onOpen={(subject, unit) => go({ name: 'unit', subject, unit })} onSettings={() => go({ name: 'settings' })} />;
+    content = hub;
+  } else if (route.name === 'subject') {
+    const subject = findSubject(route.subject);
+    content = subject ? (
+      <SubjectScreen
+        store={store}
+        subject={subject}
+        onOpen={(unit) => go({ name: 'unit', subject: subject.id, unit })}
+        onBack={back}
+        onSettings={() => go({ name: 'settings' })}
+      />
+    ) : (
+      hub
+    );
   } else if (route.name === 'settings') {
     content = (
       <Settings
@@ -181,7 +209,7 @@ export default function App() {
         </Suspense>
       );
     } else if (!found || isCustom(found.unit)) {
-      content = <Hub store={store} onOpen={(subject, unit) => go({ name: 'unit', subject, unit })} onSettings={() => go({ name: 'settings' })} />;
+      content = hub;
     } else {
       const unit = found.unit;
       const key = unitKey(found.subject.id, unit.id);
@@ -208,7 +236,9 @@ export default function App() {
   const theme =
     locked || needsProfile(settings) || route.name === 'hub' || route.name === 'settings'
       ? 'home'
-      : (findUnit(route.subject, route.unit)?.subject.theme ?? 'home');
+      : route.name === 'subject'
+        ? (findSubject(route.subject)?.theme ?? 'home')
+        : (findUnit(route.subject, route.unit)?.subject.theme ?? 'home');
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

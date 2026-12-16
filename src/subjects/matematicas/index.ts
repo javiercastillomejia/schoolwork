@@ -7,6 +7,7 @@ export const matematicas: Subject = {
   name: 'Matemáticas',
   nameEs: '4.º de Primaria',
   theme: 'ocean',
+  icon: '🔢',
   mascot: {
     art: 'seal',
     name: 'Lola',
