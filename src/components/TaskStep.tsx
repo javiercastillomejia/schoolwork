@@ -6,6 +6,7 @@ import { speak } from '../lib/speech';
 import { plain } from '../lib/text';
 import type { MascotInfo } from '../mascots/types';
 import { Feedback } from './Feedback';
+import { HintLadder } from './HintLadder';
 import { Icon } from './Icon';
 import { TaskView } from './TaskView';
 
@@ -27,7 +28,7 @@ interface Props {
 export function TaskStep({ task, topic, hints, name, mascot, lang, autoSpeak, retry, onAnswer, onContinue }: Props) {
   const [response, setResponse] = useState<Response>(() => emptyResponse(task));
   const [checked, setChecked] = useState<Checked | null>(null);
-  const [removed, setRemoved] = useState<string | null>(null);
+  const [removed, setRemoved] = useState<string[]>([]);
   const [willRetry, setWillRetry] = useState(false);
   const isChoice = task.body.type === 'choice';
 
@@ -39,17 +40,22 @@ export function TaskStep({ task, topic, hints, name, mascot, lang, autoSpeak, re
     if (checked) return;
     const result = checkTask(task, current);
     setChecked(result);
-    setWillRetry(onAnswer(result.correct, removed !== null));
+    setWillRetry(onAnswer(result.correct, removed.length > 0));
   }
 
+  // Pistas por escalones: cada una quita otra opción mala, hasta dejar dos.
+  const maxHints = hints && task.body.type === 'choice' ? Math.max(0, task.body.options.length - 2) : 0;
+
   function takeHint() {
-    if (task.body.type !== 'choice' || removed || checked) return;
+    if (task.body.type !== 'choice' || removed.length >= maxHints || checked) return;
     const correct = task.body.correct;
-    setRemoved(pick(task.body.options.filter((o) => o !== correct)));
+    const left = task.body.options.filter((o) => o !== correct && !removed.includes(o));
+    setRemoved([...removed, pick(left)]);
   }
 
   const complete = isComplete(task, response);
-  const canHint = hints && isChoice && task.body.type === 'choice' && task.body.options.length > 2 && !removed && !checked;
+  const canHint = isChoice && maxHints > 0 && !checked;
+  const hintsLeft = maxHints - removed.length;
 
   return (
     <>
@@ -67,9 +73,7 @@ export function TaskStep({ task, topic, hints, name, mascot, lang, autoSpeak, re
       />
 
       {canHint && (
-        <button type="button" className="hint-btn" onClick={takeHint}>
-          <Icon name="bulb" size={20} strokeWidth={2.4} /> Pista: quitar una opción
-        </button>
+        <HintLadder used={removed.length} total={maxHints} onHint={hintsLeft > 0 ? takeHint : undefined} />
       )}
       {retry && !checked && <p className="retry-note">¡Otra vez esta! Ahora sí.</p>}
 
@@ -87,7 +91,7 @@ export function TaskStep({ task, topic, hints, name, mascot, lang, autoSpeak, re
           name={name}
           mascot={mascot}
           lang={lang}
-          earned={checked.correct && !retry && removed === null}
+          earned={checked.correct && !retry && removed.length === 0}
           willRetry={willRetry}
           onContinue={onContinue}
         />

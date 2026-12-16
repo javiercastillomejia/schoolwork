@@ -32,6 +32,7 @@ export const irregularVerbs: CustomUnit = {
       pendingWord: ['verbo', 'verbos'],
       detail: `${learned} de ${VERBS.length} verbos`,
       studyDays: progress.studyDays,
+      seenToday: Object.values(progress.cards).filter((c) => c?.lastSeen === today).length,
     };
   },
   reset() {

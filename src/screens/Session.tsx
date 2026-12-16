@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BreakCard } from '../components/BreakCard';
 import { Confetti } from '../components/Confetti';
 import { Icon } from '../components/Icon';
 import { Mascot } from '../components/Mascot';
@@ -12,6 +13,7 @@ import { scheduleRetry, SESSION_LIMITS, stepsFor, type SessionRequest, type Step
 import { applyAnswer, applyFreeAnswer, cardOf, dayNumber } from '../core/srs';
 import { currentStreak } from '../core/stats';
 import { answerText, type Task } from '../core/task';
+import { breakDue, tookBreak } from '../lib/breaks';
 import { plural } from '../lib/text';
 import { markStudied } from '../storage/store';
 import type { UnitScreenProps } from './types';
@@ -35,6 +37,7 @@ export function Session(props: UnitScreenProps & { request: SessionRequest }) {
   const [retries, setRetries] = useState<Record<string, number>>({});
   const [results, setResults] = useState<Result[]>([]);
   const [finished, setFinished] = useState(false);
+  const [resting, setResting] = useState(false);
   // Cada paso monta su ejercicio una sola vez (los de mates salen con números nuevos).
   const [tasks] = useState(() => new Map<number, Task>());
 
@@ -80,12 +83,30 @@ export function Session(props: UnitScreenProps & { request: SessionRequest }) {
         updateUnit((u) => ({ ...u, best: { ...u.best, [request.topicId]: Math.max(u.best[request.topicId] ?? 0, percent) } }));
       }
       setFinished(true);
+    } else if (breakDue()) {
+      // Entre pregunta y pregunta (nunca a mitad de una), la pausa activa.
+      setResting(true);
     }
     setIndex((i) => i + 1);
   }
 
   if (!step || !question || !task || finished) {
     return <Summary {...props} results={results} today={today} />;
+  }
+
+  if (resting) {
+    return (
+      <main className="screen session">
+        <BreakCard
+          mascot={subject.mascot}
+          name={settings.name}
+          onDone={() => {
+            tookBreak();
+            setResting(false);
+          }}
+        />
+      </main>
+    );
   }
 
   return (

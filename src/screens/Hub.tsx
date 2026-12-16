@@ -1,11 +1,15 @@
+import { DailyGoal } from '../components/DailyGoal';
 import { Icon } from '../components/Icon';
 import { Mascot } from '../components/Mascot';
+import { ProgressRing } from '../components/ProgressRing';
+import { StreakWeek } from '../components/StreakWeek';
 import { PendingTag } from '../components/UnitCard';
 import { dayNumber } from '../core/srs';
 import { currentStreak } from '../core/stats';
 import { plural } from '../lib/text';
 import { recentUnits, type Store } from '../storage/store';
 import { allStudyDays, SUBJECTS } from '../subjects';
+import { dailyGoal, seenToday, stickersOf, subjectPercent, weekOf } from '../subjects/daily';
 import { allStatuses } from '../subjects/status';
 
 interface Props {
@@ -13,22 +17,26 @@ interface Props {
   onOpen: (subjectId: string, unitId: string) => void;
   onSubject: (subjectId: string) => void;
   onSettings: () => void;
+  onStickers: () => void;
 }
 
 /**
- * Inicio, de arriba abajo: «Seguir donde lo dejé» (la última unidad abierta)
- * y las asignaturas como tarjetas grandes de colores; sus unidades están
- * dentro de cada una.
+ * Inicio, de arriba abajo: la meta de hoy y la racha de la semana, «Seguir
+ * donde lo dejé» (la última unidad abierta), las asignaturas como tarjetas
+ * grandes de colores con su anillo de progreso, y el álbum de pegatinas.
  */
-export function Hub({ store, onOpen, onSubject, onSettings }: Props) {
+export function Hub({ store, onOpen, onSubject, onSettings, onStickers }: Props) {
   const { settings } = store;
   const today = dayNumber();
   // La racha es común: cuenta también los días de las unidades con app propia (los verbos).
-  const streak = currentStreak(allStudyDays(store), today);
+  const studyDays = allStudyDays(store);
+  const streak = currentStreak(studyDays, today);
   const statuses = allStatuses(store, today);
   const recent = recentUnits(store);
   const last = recent.map((key) => statuses.find((s) => s.key === key)).find((s) => s !== undefined);
   const anyStarted = statuses.some((s) => s.started);
+  const stickers = stickersOf(statuses);
+  const gotStickers = stickers.filter((s) => s.unlocked);
 
   return (
     <main className="screen hub">
@@ -42,12 +50,8 @@ export function Hub({ store, onOpen, onSubject, onSettings }: Props) {
         </button>
       </header>
 
-      <div className="pills">
-        <span className="pill pill-flame">
-          <Icon name="flame" size={20} color="var(--flame)" />
-          {streak > 0 ? plural(streak, 'día seguido', 'días seguidos') : 'Empieza tu racha'}
-        </span>
-      </div>
+      <DailyGoal done={seenToday(store, today)} goal={dailyGoal(settings.age)} name={settings.name} />
+      <StreakWeek streak={streak} week={weekOf(studyDays, today)} />
 
       {last && (
         <section aria-labelledby="hub-continue">
@@ -97,9 +101,9 @@ export function Hub({ store, onOpen, onSubject, onSettings }: Props) {
                   <span className="subject-card-icon" aria-hidden="true">
                     {subject.icon}
                   </span>
-                  <span className="subject-card-mascot" aria-hidden="true">
-                    <Mascot mascot={subject.mascot} size={64} />
-                  </span>
+                  <ProgressRing percent={subjectPercent(subject, statuses)}>
+                    <Mascot mascot={subject.mascot} size={58} />
+                  </ProgressRing>
                   <span className="subject-card-name" lang={subject.units[0]?.lang}>
                     {subject.name}
                   </span>
@@ -113,6 +117,23 @@ export function Hub({ store, onOpen, onSubject, onSettings }: Props) {
           })}
         </ul>
       </section>
+
+      <button type="button" className="card album-link" onClick={onStickers}>
+        <span className="album-link-text">
+          <span className="section-title">Mis pegatinas</span>
+          <span className="muted">
+            {gotStickers.length} de {stickers.length} · {gotStickers.length === 0 ? 'la primera, al 25 % de una unidad' : '¡sigue coleccionando!'}
+          </span>
+        </span>
+        <span className="album-link-peek" aria-hidden="true">
+          {(gotStickers.length > 0 ? gotStickers.slice(-3) : stickers.slice(0, 3)).map((s) => (
+            <span key={s.id} className={`sticker-mini subject-${s.subject.theme} ${s.unlocked ? '' : 'is-locked'}`}>
+              <Mascot mascot={s.subject.mascot} mood={s.mood} size={36} />
+            </span>
+          ))}
+        </span>
+        <Icon name="arrowRight" size={24} strokeWidth={3} />
+      </button>
 
       <p className="fine-print">Aquí irán apareciendo más asignaturas y unidades.</p>
     </main>

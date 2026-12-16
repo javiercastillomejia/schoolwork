@@ -7,6 +7,7 @@ describe('rutas', () => {
   const routes: Route[] = [
     { name: 'hub' },
     { name: 'settings' },
+    { name: 'stickers' },
     { name: 'subject', subject: 'matematicas' },
     { name: 'unit', ...base },
     { name: 'topic', ...base, topic: 'char' },

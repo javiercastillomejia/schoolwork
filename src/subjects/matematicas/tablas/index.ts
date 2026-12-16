@@ -30,6 +30,7 @@ export const tablas: CustomUnit = {
       pendingWord: ['tarjeta', 'tarjetas'],
       detail: `${known} de ${FACTS.length} sabidas`,
       studyDays: progress.studyDays,
+      seenToday: Object.values(progress.facts).filter((c) => c?.lastSeen === dayNumber()).length,
     };
   },
   reset() {
