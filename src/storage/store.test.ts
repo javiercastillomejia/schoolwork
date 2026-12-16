@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addExam, cleanName, emptyStore, markStudied, needsProfile, parseStore, unitKey, updateUnit } from './store';
+import { addExam, cleanName, emptyStore, lastOpened, markOpened, markStudied, mergeStores, needsProfile, parseStore, unitKey, updateUnit } from './store';
 
 describe('guardado', () => {
   it('sin datos o con datos rotos empieza de cero', () => {
@@ -57,5 +57,17 @@ describe('guardado', () => {
     const raw = JSON.stringify({ version: 1, units: { 'a/b': { exams } } });
     const stored = parseStore(raw);
     expect(stored.units['a/b']?.exams.map((e) => e.exam)).toEqual([undefined, 'comunidades-y-capitales']);
+  });
+});
+
+describe('última unidad abierta', () => {
+  it('apunta la más reciente y la fusiona entre dispositivos', () => {
+    let s = markOpened(emptyStore(), 'matematicas/tablas', 100);
+    s = markOpened(s, 'english/irregular-verbs', 200);
+    expect(lastOpened(s)).toBe('english/irregular-verbs');
+    expect(markOpened(s, 'english/irregular-verbs', 300)).toBe(s);
+    const other = markOpened(emptyStore(), 'matematicas/tablas', 400);
+    expect(lastOpened(mergeStores(s, other))).toBe('matematicas/tablas');
+    expect(parseStore(JSON.stringify(s)).recent).toEqual(s.recent);
   });
 });

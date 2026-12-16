@@ -7,6 +7,7 @@ describe('rutas', () => {
   const routes: Route[] = [
     { name: 'hub' },
     { name: 'settings' },
+    { name: 'subject', subject: 'matematicas' },
     { name: 'unit', ...base },
     { name: 'topic', ...base, topic: 'char' },
     { name: 'exam', ...base },
@@ -38,6 +39,11 @@ describe('rutas', () => {
       topic: 'nut',
     });
     expect(parentOf({ name: 'cards', ...base })).toEqual({ name: 'unit', ...base });
+  });
+
+  it('volver desde una unidad lleva a su asignatura, y de ahí al inicio', () => {
+    expect(parentOf({ name: 'unit', ...base })).toEqual({ name: 'subject', subject: 'natural-science' });
+    expect(parentOf({ name: 'subject', subject: 'natural-science' })).toEqual({ name: 'hub' });
   });
 });
 

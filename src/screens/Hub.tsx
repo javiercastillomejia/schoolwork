@@ -1,27 +1,39 @@
 import { Icon } from '../components/Icon';
 import { Mascot } from '../components/Mascot';
-import { profileForAge } from '../core/profile';
-import { planDaily } from '../core/session';
+import { PendingTag } from '../components/UnitCard';
 import { dayNumber } from '../core/srs';
-import { currentStreak, unitSummary } from '../core/stats';
+import { currentStreak } from '../core/stats';
 import { plural } from '../lib/text';
-import { unitKey, unitOf, type Store } from '../storage/store';
+import { recentUnits, type Store } from '../storage/store';
 import { allStudyDays, SUBJECTS } from '../subjects';
-import { isCustom } from '../subjects/types';
+import { allStatuses, todayPicks } from '../subjects/status';
 
 interface Props {
   store: Store;
   onOpen: (subjectId: string, unitId: string) => void;
+  onSubject: (subjectId: string) => void;
   onSettings: () => void;
 }
 
-/** Inicio: las asignaturas y, dentro de cada una, sus unidades. */
-export function Hub({ store, onOpen, onSettings }: Props) {
+/**
+ * Inicio, de arriba abajo: «Seguir donde lo dejé» (la última unidad abierta),
+ * «Hoy toca» (lo que queda del reto de hoy) y las asignaturas como tarjetas
+ * grandes de colores; sus unidades están dentro de cada una.
+ */
+export function Hub({ store, onOpen, onSubject, onSettings }: Props) {
   const { settings } = store;
   const today = dayNumber();
   // La racha es común: cuenta también los días de las unidades con app propia (los verbos).
   const streak = currentStreak(allStudyDays(store), today);
-  const profile = profileForAge(settings.age);
+  const statuses = allStatuses(store, today);
+  const recent = recentUnits(store);
+  const last = recent.map((key) => statuses.find((s) => s.key === key)).find((s) => s !== undefined);
+  const picks = todayPicks(
+    statuses.filter((s) => s !== last),
+    recent,
+  );
+  const anyStarted = statuses.some((s) => s.started);
+  const allDone = anyStarted && picks.length === 0 && (last?.pending ?? 0) === 0;
 
   return (
     <main className="screen hub">
@@ -42,76 +54,104 @@ export function Hub({ store, onOpen, onSettings }: Props) {
         </span>
       </div>
 
-      <p className="hub-lead">¿Qué estudiamos hoy?</p>
-
-      {SUBJECTS.map((subject) => (
-        <section key={subject.id} className={`subject subject-${subject.theme}`} aria-labelledby={`subject-${subject.id}`}>
-          <div className="subject-head">
-            <span className="subject-mascot">
-              <Mascot mascot={subject.mascot} size={64} />
+      {last && (
+        <section aria-labelledby="hub-continue">
+          <h2 id="hub-continue" className="hub-section">
+            Seguir donde lo dejé
+          </h2>
+          <button
+            type="button"
+            className={`continue-card subject-${last.subject.theme}`}
+            onClick={() => onOpen(last.subject.id, last.unit.id)}
+          >
+            <span className="continue-mascot" aria-hidden="true">
+              <Mascot mascot={last.subject.mascot} size={60} />
             </span>
-            <div>
-              <h2 id={`subject-${subject.id}`} className="section-title" lang={subject.units[0]?.lang}>
-                {subject.name}
-              </h2>
-              <p className="muted small">
-                {subject.nameEs} · con {subject.mascot.name}, {subject.mascot.species}
-              </p>
-            </div>
-          </div>
+            <span className="continue-text">
+              <span className="continue-kicker" lang={last.subject.units[0]?.lang}>
+                {last.subject.icon} {last.subject.name} · {last.unit.label}
+              </span>
+              <span className="continue-title" lang={last.unit.lang}>
+                {last.unit.title}
+              </span>
+              <PendingTag pending={last.pending} word={last.word} />
+            </span>
+            <span className="continue-go" aria-hidden="true">
+              <Icon name="arrowRight" size={26} strokeWidth={3} />
+            </span>
+          </button>
+        </section>
+      )}
 
-          <ul className="unit-list">
-            {subject.units.map((unit) => {
-              let percent: number;
-              let pending: number | null;
-              let detail: string;
-              let word: [string, string] = ['pregunta', 'preguntas'];
-              if (isCustom(unit)) {
-                ({ percent, pending, detail, pendingWord: word } = unit.summary(settings.age));
-              } else {
-                const progress = unitOf(store, unitKey(subject.id, unit.id));
-                const summary = unitSummary(unit, progress.cards, progress.best);
-                const plan = planDaily(unit, progress.cards, today, profile, progress.read);
-                percent = summary.percent;
-                pending = plan.reviewCount + plan.newCount;
-                detail = `${summary.topicsDone} de ${unit.topics.length} temas`;
-              }
-              return (
-                <li key={unit.id}>
-                  <button type="button" className="unit-card" onClick={() => onOpen(subject.id, unit.id)}>
-                    <span className="unit-card-top">
-                      <span className="unit-label" lang={unit.lang}>
-                        {unit.label}
-                      </span>
-                      {pending === null ? (
-                        <span className="unit-pending">¡Empieza!</span>
-                      ) : pending > 0 ? (
-                        <span className="unit-pending">Reto de hoy: {plural(pending, word[0], word[1])}</span>
-                      ) : (
-                        <span className="unit-pending is-done">
-                          <Icon name="check" size={14} strokeWidth={3.5} /> Reto cumplido
-                        </span>
-                      )}
+      {picks.length > 0 && (
+        <section aria-labelledby="hub-today">
+          <h2 id="hub-today" className="hub-section">
+            Hoy toca
+          </h2>
+          <ul className="today-list">
+            {picks.map((s) => (
+              <li key={s.key}>
+                <button type="button" className={`today-row subject-${s.subject.theme}`} onClick={() => onOpen(s.subject.id, s.unit.id)}>
+                  <span className="today-icon" aria-hidden="true">
+                    {s.subject.icon}
+                  </span>
+                  <span className="today-text">
+                    <span className="today-title" lang={s.unit.lang}>
+                      {s.unit.title}
                     </span>
-                    <span className="unit-title" lang={unit.lang}>
-                      {unit.title}
+                    <span className="today-detail">
+                      {s.subject.name} · {plural(s.pending ?? 0, s.word[0], s.word[1])}
                     </span>
-                    <span className="unit-subtitle">{unit.subtitle}</span>
-                    <span className="meter" aria-hidden="true">
-                      <span style={{ width: `${Math.max(percent, 2)}%` }} />
-                    </span>
-                    <span className="unit-foot">
-                      <span>{percent} % aprendido</span>
-                      <span>{detail}</span>
-                      <Icon name="arrowRight" size={20} strokeWidth={3} />
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
+                  </span>
+                  <Icon name="arrowRight" size={20} strokeWidth={3} />
+                </button>
+              </li>
+            ))}
           </ul>
         </section>
-      ))}
+      )}
+
+      {allDone && (
+        <p className="today-done">
+          <Icon name="check" size={18} strokeWidth={3.5} /> ¡Retos de hoy cumplidos! Si te apetece, elige otra cosa.
+        </p>
+      )}
+
+      <section aria-labelledby="hub-subjects">
+        <h2 id="hub-subjects" className="hub-section">
+          {anyStarted ? 'Asignaturas' : '¿Por dónde empezamos?'}
+        </h2>
+        <ul className="subject-grid">
+          {SUBJECTS.map((subject) => {
+            const mine = statuses.filter((s) => s.subject === subject);
+            const due = mine.filter((s) => s.started && (s.pending ?? 0) > 0).length;
+            const only = subject.units.length === 1 ? subject.units[0] : undefined;
+            return (
+              <li key={subject.id}>
+                <button
+                  type="button"
+                  className={`subject-card subject-${subject.theme}`}
+                  onClick={() => (only ? onOpen(subject.id, only.id) : onSubject(subject.id))}
+                >
+                  <span className="subject-card-icon" aria-hidden="true">
+                    {subject.icon}
+                  </span>
+                  <span className="subject-card-mascot" aria-hidden="true">
+                    <Mascot mascot={subject.mascot} size={64} />
+                  </span>
+                  <span className="subject-card-name" lang={subject.units[0]?.lang}>
+                    {subject.name}
+                  </span>
+                  <span className="subject-card-detail" lang={only?.lang}>
+                    {only ? only.title : plural(subject.units.length, 'unidad', 'unidades')}
+                  </span>
+                  {due > 0 && <span className="subject-card-due">{plural(due, 'reto', 'retos')} hoy</span>}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
       <p className="fine-print">Aquí irán apareciendo más asignaturas y unidades.</p>
     </main>

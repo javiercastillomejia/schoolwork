@@ -52,6 +52,8 @@ export interface Subject {
   nameEs: string;
   /** Tema de colores (`:root[data-theme='<theme>']` en styles.css). */
   theme: string;
+  /** Emoji que la identifica en el inicio, para reconocerla sin leer. */
+  icon: string;
   mascot: MascotInfo;
   units: Unit[];
 }

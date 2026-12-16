@@ -174,7 +174,7 @@ Si una unidad necesita algo muy distinto (como los verbos), puede traer su propi
 
 ## Cómo añadir una asignatura
 
-1. Crea `src/subjects/<asignatura>/index.ts` con su nombre, su tema de colores y su mascota (nombre, cómo se presenta y qué premio gana).
+1. Crea `src/subjects/<asignatura>/index.ts` con su nombre, su tema de colores, su emoji (`icon`, el que sale en el inicio) y su mascota (nombre, cómo se presenta y qué premio gana).
 2. Si lleva mascota nueva, dibújala en `src/mascots/` (con los ánimos `normal`, `happy`, `oops` y `party`) y añádela en `src/components/Mascot.tsx`.
 3. Añade sus colores en `src/styles.css` con `:root[data-theme='<tema>']` (claro y oscuro).
 4. Añádela a `SUBJECTS` en `src/subjects/index.ts`.
