@@ -9,6 +9,7 @@ import { Exam } from './screens/Exam';
 import { Hub } from './screens/Hub';
 import { Session } from './screens/Session';
 import { Settings } from './screens/Settings';
+import { Stickers } from './screens/Stickers';
 import { SubjectScreen } from './screens/SubjectScreen';
 import { TopicScreen } from './screens/TopicScreen';
 import type { UnitScreenProps } from './screens/types';
@@ -124,6 +125,7 @@ export default function App() {
       onOpen={(subject, unit) => go({ name: 'unit', subject, unit })}
       onSubject={(subject) => go({ name: 'subject', subject })}
       onSettings={() => go({ name: 'settings' })}
+      onStickers={() => go({ name: 'stickers' })}
     />
   );
   let content;
@@ -181,6 +183,8 @@ export default function App() {
     ) : (
       hub
     );
+  } else if (route.name === 'stickers') {
+    content = <Stickers store={store} onBack={back} />;
   } else if (route.name === 'settings') {
     content = (
       <Settings
@@ -234,7 +238,7 @@ export default function App() {
   }
 
   const theme =
-    locked || needsProfile(settings) || route.name === 'hub' || route.name === 'settings'
+    locked || needsProfile(settings) || route.name === 'hub' || route.name === 'settings' || route.name === 'stickers'
       ? 'home'
       : route.name === 'subject'
         ? (findSubject(route.subject)?.theme ?? 'home')

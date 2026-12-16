@@ -33,6 +33,7 @@ export const carillon: CustomUnit = {
       pendingWord: ['fila', 'filas'],
       detail: `${perfect} de ${LINES.length} filas sin fallos`,
       studyDays: progress.studyDays,
+      seenToday: today.length,
     };
   },
   reset() {

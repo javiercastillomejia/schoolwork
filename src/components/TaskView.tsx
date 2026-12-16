@@ -27,8 +27,8 @@ export interface TaskViewProps {
   topic?: Topic;
   /** Examen: elegir solo marca la opción (no se corrige al momento). */
   exam?: boolean;
-  /** Opción quitada con la pista. */
-  removed?: string | null;
+  /** Opciones quitadas con las pistas. */
+  removed?: readonly string[];
   /** Al elegir una opción en práctica (se corrige al momento). */
   onChoose?: (option: string) => void;
   /** Intro en una casilla: comprobar. */
@@ -106,7 +106,7 @@ function ChoiceBody({ body, response, onChange, phase, lang, exam, removed, onCh
   const answering = phase === 'answer';
 
   function choose(option: string) {
-    if (!answering || option === removed) return;
+    if (!answering || removed?.includes(option)) return;
     onChange({ type: 'choice', value: option });
     if (!exam) onChoose?.(option);
   }
@@ -136,7 +136,7 @@ function ChoiceBody({ body, response, onChange, phase, lang, exam, removed, onCh
           if (option === body.correct) state = 'is-correct';
           else if (option === chosen) state = 'is-wrong';
           else state = 'is-dim';
-        } else if (option === removed) state = 'is-removed';
+        } else if (removed?.includes(option)) state = 'is-removed';
         else if (exam && option === chosen) state = 'is-selected';
         return (
           <button
@@ -146,7 +146,7 @@ function ChoiceBody({ body, response, onChange, phase, lang, exam, removed, onCh
             aria-checked={exam ? option === chosen : undefined}
             className={`option ${state}`}
             onClick={() => choose(option)}
-            disabled={!answering || option === removed}
+            disabled={!answering || Boolean(removed?.includes(option))}
           >
             <span className="option-letter" aria-hidden="true">
               {state === 'is-correct' ? (

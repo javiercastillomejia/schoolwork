@@ -8,6 +8,7 @@ import type { SessionRequest } from '../core/session';
 export type Route =
   | { name: 'hub' }
   | { name: 'settings' }
+  | { name: 'stickers' }
   | { name: 'subject'; subject: string }
   | { name: 'unit'; subject: string; unit: string }
   | { name: 'topic'; subject: string; unit: string; topic: string }
@@ -15,7 +16,7 @@ export type Route =
   | { name: 'exam'; subject: string; unit: string; exam?: string }
   | { name: 'cards'; subject: string; unit: string };
 
-export type UnitRoute = Exclude<Route, { name: 'hub' } | { name: 'settings' } | { name: 'subject' }>;
+export type UnitRoute = Exclude<Route, { name: 'hub' } | { name: 'settings' } | { name: 'stickers' } | { name: 'subject' }>;
 
 const SLUG = /^[a-z0-9-]+$/;
 
@@ -27,6 +28,7 @@ export function parseHash(hash: string): Route {
     .map((p) => decodeURIComponent(p));
   if (parts.length === 0) return { name: 'hub' };
   if (parts.length === 1 && parts[0] === 'settings') return { name: 'settings' };
+  if (parts.length === 1 && parts[0] === 'pegatinas') return { name: 'stickers' };
   // Enlace de invitación (#/alta/<código>): lo lee la pantalla de la cuenta; detrás está el inicio.
   if (parts[0] === 'alta') return { name: 'hub' };
   const [subject, unit, page, arg] = parts;
@@ -81,6 +83,8 @@ export function toHash(route: Route): string {
       return '#/';
     case 'settings':
       return '#/settings';
+    case 'stickers':
+      return '#/pegatinas';
     case 'subject':
       return `#/${route.subject}`;
     default: {
@@ -99,6 +103,7 @@ export function parentOf(route: Route): Route {
   switch (route.name) {
     case 'hub':
     case 'settings':
+    case 'stickers':
     case 'subject':
       return { name: 'hub' };
     case 'unit':

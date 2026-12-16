@@ -33,6 +33,8 @@ export interface CustomUnit {
     detail: string;
     /** Días estudiados (para la racha común). */
     studyDays: number[];
+    /** Preguntas o tarjetas distintas que han salido hoy (para la meta del día). */
+    seenToday: number;
   };
   /** Borra su progreso. */
   reset: () => void;
