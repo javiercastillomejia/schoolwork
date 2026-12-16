@@ -1,4 +1,5 @@
 import type { Subject } from '../types';
+import { tablas } from './tablas';
 import { unidad3 } from './unidad-3';
 
 export const matematicas: Subject = {
@@ -13,5 +14,5 @@ export const matematicas: Subject = {
     reward: { one: 'pez', many: 'peces', emoji: '🐟' },
     intro: 'Te voy a enseñar matemáticas. ¡Por cada acierto a la primera me das un pez! 🐟',
   },
-  units: [unidad3],
+  units: [unidad3, tablas],
 };
