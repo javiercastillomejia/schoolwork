@@ -44,6 +44,7 @@ export function Settings({ store, onChange, onResetUnit, onResetAll, onBack }: P
           <Icon name="back" strokeWidth={3} />
         </button>
         <h1 className="title topbar-title">Ajustes</h1>
+        <span className="topbar-spacer" />
       </header>
 
       <section className="card">

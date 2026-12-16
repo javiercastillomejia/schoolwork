@@ -11,7 +11,7 @@ export interface UnitStatus {
   unit: Unit;
   key: string;
   percent: number;
-  /** Lo que queda del reto de hoy; null si aún no ha empezado (unidades con app propia). */
+  /** Lo que queda del reto de hoy; null si la unidad aún no se ha empezado. */
   pending: number | null;
   /** Cómo se cuenta lo del reto: ['pregunta', 'preguntas']. */
   word: [string, string];
@@ -30,15 +30,17 @@ export function unitStatus(store: Store, subject: Subject, unit: Unit, today: nu
   const progress = unitOf(store, key);
   const summary = unitSummary(unit, progress.cards, progress.best);
   const plan = planDaily(unit, progress.cards, today, profileForAge(store.settings.age), progress.read);
+  const started = opened || Object.keys(progress.cards).length > 0;
   return {
     subject,
     unit,
     key,
     percent: summary.percent,
-    pending: plan.reviewCount + plan.newCount,
+    // Como en las unidades con app propia: sin empezar no hay reto, solo «¡Empieza!».
+    pending: started ? plan.reviewCount + plan.newCount : null,
     word: ['pregunta', 'preguntas'],
     detail: `${summary.topicsDone} de ${unit.topics.length} temas`,
-    started: opened || Object.keys(progress.cards).length > 0,
+    started,
   };
 }
 

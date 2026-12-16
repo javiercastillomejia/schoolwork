@@ -4,6 +4,8 @@ interface Props {
   done: number;
   goal: number;
   name: string;
+  /** Dentro de otra tarjeta (la de «Hoy» del inicio), sin tarjeta propia. */
+  embedded?: boolean;
 }
 
 const STEPS = 4;
@@ -13,12 +15,12 @@ const STEPS = 4;
  * tramos. Un objetivo pequeño y concreto («te quedan 5») se entiende mejor
  * que una racha abstracta; al cumplirlo se abre el regalo.
  */
-export function DailyGoal({ done, goal, name }: Props) {
+export function DailyGoal({ done, goal, name, embedded = false }: Props) {
   const reached = done >= goal;
   const perStep = goal / STEPS;
   const left = Math.max(0, goal - done);
   return (
-    <section className="card goal" aria-labelledby="goal-title">
+    <section className={`${embedded ? '' : 'card '}goal`} aria-labelledby="goal-title">
       <div className="goal-body">
         <h2 id="goal-title" className="goal-title">
           Meta de hoy: {goal} preguntas

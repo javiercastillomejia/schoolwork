@@ -3,14 +3,13 @@ import { Icon } from '../components/Icon';
 import { Mascot } from '../components/Mascot';
 import { ProgressRing } from '../components/ProgressRing';
 import { StreakWeek } from '../components/StreakWeek';
-import { PendingTag } from '../components/UnitCard';
 import { dayNumber } from '../core/srs';
 import { currentStreak } from '../core/stats';
 import { plural } from '../lib/text';
 import { recentUnits, type Store } from '../storage/store';
 import { allStudyDays, SUBJECTS } from '../subjects';
 import { dailyGoal, seenToday, stickersOf, subjectPercent, weekOf } from '../subjects/daily';
-import { allStatuses } from '../subjects/status';
+import { allStatuses, type UnitStatus } from '../subjects/status';
 
 interface Props {
   store: Store;
@@ -21,7 +20,7 @@ interface Props {
 }
 
 /**
- * Inicio, de arriba abajo: la meta de hoy y la racha de la semana, «Seguir
+ * Inicio, de arriba abajo: la tarjeta de hoy (meta y racha de la semana), «Seguir
  * donde lo dejé» (la última unidad abierta), las asignaturas como tarjetas
  * grandes de colores con su anillo de progreso, y el álbum de pegatinas.
  */
@@ -50,8 +49,10 @@ export function Hub({ store, onOpen, onSubject, onSettings, onStickers }: Props)
         </button>
       </header>
 
-      <DailyGoal done={seenToday(store, today)} goal={dailyGoal(settings.age)} name={settings.name} />
-      <StreakWeek streak={streak} week={weekOf(studyDays, today)} />
+      <div className="card today-card">
+        <DailyGoal done={seenToday(store, today)} goal={dailyGoal(settings.age)} name={settings.name} embedded />
+        <StreakWeek streak={streak} week={weekOf(studyDays, today)} embedded />
+      </div>
 
       {last && (
         <section aria-labelledby="hub-continue">
@@ -68,12 +69,12 @@ export function Hub({ store, onOpen, onSubject, onSettings, onStickers }: Props)
             </span>
             <span className="continue-text">
               <span className="continue-kicker" lang={last.subject.units[0]?.lang}>
-                {last.subject.icon} {last.subject.name} · {last.unit.label}
+                {last.subject.name} · {last.unit.label}
               </span>
               <span className="continue-title" lang={last.unit.lang}>
                 {last.unit.title}
               </span>
-              <PendingTag pending={last.pending} word={last.word} />
+              <ContinueTag status={last} />
             </span>
             <span className="continue-go" aria-hidden="true">
               <Icon name="arrowRight" size={26} strokeWidth={3} />
@@ -98,9 +99,6 @@ export function Hub({ store, onOpen, onSubject, onSettings, onStickers }: Props)
                   className={`subject-card subject-${subject.theme}`}
                   onClick={() => (only ? onOpen(subject.id, only.id) : onSubject(subject.id))}
                 >
-                  <span className="subject-card-icon" aria-hidden="true">
-                    {subject.icon}
-                  </span>
                   <ProgressRing percent={subjectPercent(subject, statuses)}>
                     <Mascot mascot={subject.mascot} size={58} />
                   </ProgressRing>
@@ -134,8 +132,20 @@ export function Hub({ store, onOpen, onSubject, onSettings, onStickers }: Props)
         </span>
         <Icon name="arrowRight" size={24} strokeWidth={3} />
       </button>
-
-      <p className="fine-print">Aquí irán apareciendo más asignaturas y unidades.</p>
     </main>
+  );
+}
+
+/**
+ * Debajo de «Seguir donde lo dejé»: cuánto lleva aprendido y si le queda reto,
+ * sin otro número de preguntas que se confunda con el de la meta de hoy.
+ */
+function ContinueTag({ status }: { status: UnitStatus }) {
+  const { percent, pending } = status;
+  const reto = pending === null ? '¡empieza!' : pending > 0 ? 'reto pendiente' : 'reto cumplido ✓';
+  return (
+    <span className={`unit-pending ${pending === 0 ? 'is-done' : ''}`}>
+      {percent} % aprendido · {reto}
+    </span>
   );
 }

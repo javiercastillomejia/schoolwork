@@ -23,7 +23,7 @@ export function Stickers({ store, onBack }: { store: Store; onBack: () => void }
         <div className="topbar-title">
           <h1 className="title">Mis pegatinas</h1>
           <p className="muted">
-            {got} de {stickers.length} · una cada 25 % aprendido
+            {got} de {stickers.length} conseguidas
           </p>
         </div>
         <span className="topbar-spacer" />
