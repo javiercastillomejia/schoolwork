@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../../../../lib/random';
-import { cellsOf, decompose, expectedOf, hintFor, makeProblem, solve } from './problem';
+import { cellsOf, decompose, dots, expectedOf, hintFor, makeProblem, solve } from './problem';
 
 describe('ABN', () => {
   it('descompone por su valor', () => {
@@ -48,5 +48,15 @@ describe('ABN', () => {
         expect(hintFor(p, sol, c).length).toBeGreaterThan(10);
       }
     }
+  });
+});
+
+describe('dots', () => {
+  it('pone siempre el punto de los miles', () => {
+    expect(dots(1200)).toBe('1.200');
+    expect(dots(9000)).toBe('9.000');
+    expect(dots(210864)).toBe('210.864');
+    expect(dots(999)).toBe('999');
+    expect(dots(16)).toBe('16');
   });
 });

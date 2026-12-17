@@ -3,7 +3,7 @@ import { Icon } from '../../../../components/Icon';
 import { Seal } from '../../../../mascots/Seal';
 import type { MascotMood } from '../../../../mascots/types';
 import type { CustomUnitProps } from '../../../types';
-import { cellId, cellsOf, expectedOf, hintFor, makeProblem, solve, type Cell, type Kind, type Problem, type Solution } from './problem';
+import { cellId, cellsOf, dots, expectedOf, hintFor, makeProblem, solve, type Cell, type Kind, type Problem, type Solution } from './problem';
 import { addDone, bestStreak, DAILY_GOAL, doneToday, lastTenPerfect, loadProgress, saveProgress, type Progress } from './progress';
 import '../../tablas/app/tablas.css';
 import './abn.css';
@@ -34,8 +34,7 @@ interface Run {
 
 const KIND_LABEL: Record<Kind, string> = { one: '× 1 cifra', two: '× 2 cifras', mix: 'Mezcla' };
 const MAX_DIGITS = 6;
-const fmt = new Intl.NumberFormat('es-ES');
-const show = (raw: string | undefined) => (raw ? fmt.format(Number(raw)) : '');
+const show = (raw: string | undefined) => (raw ? dots(Number(raw)) : '');
 
 function newRun(kind: Kind): Run {
   const problem = makeProblem(kind);
@@ -66,7 +65,7 @@ export function Grid({ problem, sol, values, marks = {}, selectedId = null, corr
     const content = (
       <>
         <span className="abn-val">{show(values[id])}</span>
-        {corrections && wrong && <span className="abn-fix">{fmt.format(expectedOf(sol, cell))}</span>}
+        {corrections && wrong && <span className="abn-fix">{dots(expectedOf(sol, cell))}</span>}
       </>
     );
     return onSelect ? (
@@ -80,7 +79,7 @@ export function Grid({ problem, sol, values, marks = {}, selectedId = null, corr
     );
   };
   const blank = (key: string) => <div key={key} className="abn-cell is-blank" />;
-  const op = `${problem.a} × ${problem.b}`;
+  const op = `${dots(problem.a)} × ${problem.b}`;
 
   return (
     <div className={`abn-sheet ${two ? 'is-two' : 'is-one'}`}>
@@ -262,11 +261,11 @@ export default function AbnApp({ name, onExit }: CustomUnitProps) {
       mood = 'party';
       say =
         run.checks === 1 && run.hints.size === 0
-          ? `¡Perfecta${first ? `, ${first}` : ''}! ${run.problem.a} × ${run.problem.b} = ${fmt.format(run.sol.result)} 🐟`
-          : `¡Conseguido! ${run.problem.a} × ${run.problem.b} = ${fmt.format(run.sol.result)} 💪`;
+          ? `¡Perfecta${first ? `, ${first}` : ''}! ${dots(run.problem.a)} × ${run.problem.b} = ${dots(run.sol.result)} 🐟`
+          : `¡Conseguido! ${dots(run.problem.a)} × ${run.problem.b} = ${dots(run.sol.result)} 💪`;
     } else if (run.finished === 'shown') {
       mood = 'oops';
-      say = `Mira en naranja lo que iba en cada casilla. El resultado es ${fmt.format(run.sol.result)}.`;
+      say = `Mira en naranja lo que iba en cada casilla. El resultado es ${dots(run.sol.result)}.`;
     } else if (run.hint) {
       say = `💡 ${run.hint}`;
     } else if (wrong > 0) {
@@ -332,11 +331,11 @@ export default function AbnApp({ name, onExit }: CustomUnitProps) {
         <main className="tb-page">
           <div className="tb-tip">
             <h3>1️⃣ Descompón el número grande</h3>
-            <p>Cada cifra con sus ceros, una en cada fila: 3463 son 3000, 400, 60 y 3.</p>
+            <p>Cada cifra con sus ceros, una en cada fila: 3.463 son 3.000, 400, 60 y 3.</p>
           </div>
           <div className="tb-tip">
             <h3>2️⃣ Multiplica cada fila</h3>
-            <p>Haz la tabla y añade los ceros: 3000 × 5 es 3 × 5 = 15 y tres ceros, 15.000.</p>
+            <p>Haz la tabla y añade los ceros: 3.000 × 5 es 3 × 5 = 15 y tres ceros, 15.000.</p>
           </div>
           <div className="tb-tip">
             <h3>3️⃣ Ve sumando a la derecha</h3>
@@ -398,7 +397,7 @@ export default function AbnApp({ name, onExit }: CustomUnitProps) {
                 {recent.map((d) => (
                   <li key={d.at}>
                     <span>
-                      {d.a} × {d.b} = {fmt.format(d.a * d.b)}
+                      {dots(d.a)} × {d.b} = {dots(d.a * d.b)}
                     </span>
                     <span>{d.perfect ? '🐟' : '💪'}</span>
                   </li>
