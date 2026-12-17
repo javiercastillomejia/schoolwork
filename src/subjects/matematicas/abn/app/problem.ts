@@ -9,6 +9,14 @@ import type { Rng } from '../../../../lib/random';
  * segunda fila (fila 1 + fila 2) y en la última sale el resultado.
  */
 
+/**
+ * Escribe el número con el punto de los miles siempre, como en el cole:
+ * 1.200, no 1200 (el formato de España no lo pone con cuatro cifras).
+ */
+export function dots(n: number): string {
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
 export interface Problem {
   /** Número de cuatro cifras, sin ceros (así salen siempre las cuatro filas). */
   a: number;
@@ -133,26 +141,26 @@ export function hintFor(problem: Problem, sol: Solution, cell: Cell): string {
         : `Y ahora las unidades del ${problem.b}.`;
     case 'part': {
       const pos = ['unidades de mil', 'centenas', 'decenas', 'unidades'][cell.row + 4 - sol.rows.length];
-      return `Descompón el ${problem.a}: escribe sus ${pos} con todos sus ceros (como si las demás cifras fueran 0).`;
+      return `Descompón el ${dots(problem.a)}: escribe sus ${pos} con todos sus ceros (como si las demás cifras fueran 0).`;
     }
     case 'product': {
       const part = sol.rows[cell.row]!.part;
       const f = sol.factors[cell.col]!;
       const z = zeros(part) + zeros(f);
       return z === 0
-        ? `${part} × ${f}: es una de las tablas.`
-        : `${part} × ${f}: haz ${lead(part)} × ${lead(f)} y luego pon ${ceros(z)} detrás (los de ${zeros(part) && zeros(f) ? 'los dos números' : zeros(part) ? `${part}` : `${f}`}).`;
+        ? `${dots(part)} × ${f}: es una de las tablas.`
+        : `${dots(part)} × ${f}: haz ${lead(part)} × ${lead(f)} y luego pon ${ceros(z)} detrás (los de ${zeros(part) && zeros(f) ? 'los dos números' : zeros(part) ? dots(part) : `${f}`}).`;
     }
     case 'sum': {
       const [x, y] = sol.rows[cell.row]!.products;
-      return `Suma lo de esta fila: ${x} + ${y}.`;
+      return `Suma lo de esta fila: ${dots(x!)} + ${dots(y!)}.`;
     }
     case 'total': {
       const prev = cell.row === 1 ? (two ? sol.rows[0]!.sum : sol.rows[0]!.products[0]!) : sol.rows[cell.row - 1]!.total!;
       const here = two ? sol.rows[cell.row]!.sum : sol.rows[cell.row]!.products[0]!;
       return cell.row === 1
-        ? `Suma la primera fila y esta: ${prev} + ${here}.`
-        : `Suma lo que llevabas (${prev}) y lo de esta fila (${here}).`;
+        ? `Suma la primera fila y esta: ${dots(prev)} + ${dots(here)}.`
+        : `Suma lo que llevabas (${dots(prev)}) y lo de esta fila (${dots(here)}).`;
     }
   }
 }
